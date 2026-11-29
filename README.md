@@ -4,9 +4,9 @@ Live: [stars.kvmadden.com](https://stars.kvmadden.com). The pharmacy view is at 
 
 A Part D Stars pharmacist's desk. It answers one question for a Medicare Advantage clinical pharmacy team on October 1: which members move the plan's star ratings, and what should we do about each one?
 
-The margin is thin. In CMS's 2027 ratings, 385 of 567 Medicare Advantage drug plans sat one point short of the next star on at least one adherence measure, and those three measures count triple ([CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data)).
+The margin is thin. In CMS's 2027 ratings, 385 of 567 Medicare Advantage drug contracts had a rounded public score one percentage point below the next cut point on at least one adherence measure, and those three measures count triple ([CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data)).
 
-![Each adherence measure against every real Medicare Advantage drug plan in CMS's 2027 ratings, with the plans one point short of the next star in gold](docs/img/real-plans.png)
+![Each adherence measure against every real Medicare Advantage drug plan in CMS's 2027 ratings, with contracts one percentage point from the next cut point in gold](docs/img/real-plans.png)
 
 The members and claims are a synthetic plan of 6,000 members. No real member or claim data is used. Measure rules, weights and cut points come from the CMS 2027 Star Ratings Technical Notes, and real plan scores from CMS's public 2027 data tables ([docs/SOURCES.md](docs/SOURCES.md)).
 
@@ -14,7 +14,7 @@ The members and claims are a synthetic plan of 6,000 members. No real member or 
 
 ## What it does
 
-- **Plan.** Projects where each Part D measure lands on December 31 from each member's own refill pattern, and how many members separate it from the next star, against the latest published cut points (2027 Star Ratings, standing in for the 2028 ratings that 2026 data feeds). Bars behind each measure show where every real Medicare Advantage drug plan scored in CMS's 2027 ratings, with the plans one point short of the next star in gold.
+- **Plan.** Projects where each Part D measure lands on December 31 from each member's own refill pattern, and how many members separate it from the next star, against the latest published cut points (2027 Star Ratings, standing in for the 2028 ratings that 2026 data feeds). Bars behind each measure show where every real Medicare Advantage drug plan scored in CMS's 2027 ratings, with contracts one percentage point from the next cut point in gold.
 - **Call list.** For each member it shows days covered so far, how many more days they can miss and still reach 80%, the last day to refill, a likely barrier read from the claims and the fix to offer (a 90-day supply with auto-refill, one pharmacy with synced dates, a lower-cost option and an Extra Help check, or a clinical call about side effects). One call covers every adherence drug the member takes. It picks members a call can still help, then orders them by who has the least time to spare.
 - **Judgment lanes.** Members who cannot reach 80% this year, new starts with one fill (a second fill adds them to the measure, so clinical need decides), and members whose claims show a therapy change (ask the prescriber, do not push a refill).
 - **Safety faxes.** Statin use in diabetes, opioids with benzodiazepines and two anticholinergics, grouped into one fax per prescriber with a specific ask and references.

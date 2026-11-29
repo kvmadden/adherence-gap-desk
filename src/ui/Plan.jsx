@@ -81,10 +81,10 @@ export default function Plan({ data, go }) {
           <figure className="a-fig">
             <figcaption>
               <strong>{h.label}: {n(hm.plans)} plans with a {h.short.toLowerCase()} score</strong>
-              <span>Gold bars sat one point short of the next star</span>
+              <span>Gold bars: one percentage point from the next cut point</span>
             </figcaption>
             <CutChart m={h} hist={hm.hist} />
-            <p className="a-fact"><b>{mk.oneAway} of {mk.plans}</b> real Medicare Advantage drug plans sat one point short of the next star on at least one adherence measure in CMS's 2027 ratings.</p>
+            <p className="a-fact"><b>{mk.oneAway} of {mk.plans}</b> Medicare Advantage drug contracts had a rounded public score one percentage point below the next adherence cut point in CMS's 2027 ratings.</p>
             <p className="a-src">Source: CMS 2027 Star Ratings data tables, MA-PD contracts. This plan's rate is synthetic, projected to December 31.</p>
           </figure>
         )}
