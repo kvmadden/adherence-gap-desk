@@ -41,7 +41,7 @@ Zip: https://www.cms.gov/files/zip/2026-star-ratings-data-tables.zip (SHA-256 a7
 
 `scripts/cms-derive.mjs` downloads both, checks the checksums and keeps only what the desk needs in `data/cms/star-ratings-2027-partd.json`: contract ID, MA-PD or PDP, the six Part D measure scores and stars, the 2025 disaster share and the 2026 stars. CMS renumbered the measures between years (SUPD was D12 in the 2026 ratings, and COB and Poly-ACH were not rated), so columns are matched by measure name.
 
-- Of 735 contracts in the tables, 687 are MA-PD. 567 have a published score on at least one adherence measure, and 385 of those sat one whole point short of the next star on at least one of D08, D09 and D10.
+- Of 735 contracts in the tables, 687 are MA-PD. 567 have a published score on at least one adherence measure, and 385 of those had a rounded public score one whole percentage point below the next cut point on at least one of D08, D09 and D10. This count includes disaster-held scores and describes score proximity, not the number of members needed or a guaranteed rating or bonus gain.
 - Scores are whole percents, and CMS assigns stars from them. The desk's star logic gives CMS's published star on 3,320 of 3,336 MA-PD contract scores across the six measures.
 - The other 16 are all D08 scores at contracts with at least 25% of members in 2025 disaster areas. Under the extreme and uncontrollable circumstances policy, those contracts receive the higher of their 2026 or 2027 measure star (Technical Notes, page 9), and in all 16 the published star is the 2026 one.
 
