@@ -14,7 +14,7 @@ export function scoreValues(m, bars, total, extra = 0) {
     ...(extra ? [point('scenario', m.num + extra, 100 * (m.num + extra) / m.den, 'Scenario')] : []),
     ...bars.map(([score, count]) => ({
       key: 'bar-' + score, label: score + '% score',
-      text: n(count) + ' of ' + n(total) + ' plans in the 2027 CMS ratings.'
+      text: n(count) + ' of ' + n(total) + ' contracts in the 2027 CMS ratings.'
         + (pointsToNextStar(m, score) === 1 ? distance : ''),
     })),
     ...m.cut.map((cut, i) => ({

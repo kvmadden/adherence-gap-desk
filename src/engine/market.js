@@ -1,5 +1,5 @@
 // Real plans from CMS's public 2027 Star Ratings data tables (data/cms/star-ratings-2027-partd.json):
-// where Medicare Advantage drug plans (MA-PD contracts) scored on the six Part D measures the desk uses.
+// where contracts rated as MA-PD scored on the six Part D measures the desk uses.
 // Scores are whole percents as CMS published them, and CMS assigns stars from those whole percents.
 import { ALL_MEASURES, starFor } from './measures.js';
 
@@ -35,7 +35,7 @@ export function measureSummary(data, id) {
   return { id, plans: scores.length, median: scores[Math.floor(scores.length / 2)], oneAway, hist };
 }
 
-// How many MA-PD plans were exactly one point from the next star on at least one adherence measure.
+// How many contracts rated as MA-PD were exactly one point from the next star on at least one adherence measure.
 export function oneAwaySummary(data, ids = ADHERENCE_IDS) {
   let plans = 0;
   let oneAway = 0;

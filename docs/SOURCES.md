@@ -9,7 +9,7 @@ These are the latest published cut points. The 2027 ratings are built on 2025 da
 CMS, *Medicare 2027 Part C & D Star Ratings Technical Notes*, last updated 11/04/2026.
 https://www.cms.gov/files/document/2027-tech-notes-2026-09-30.pdf
 
-| Measure | Weight | MA-PD cut points (2, 3, 4, 5 stars) | MA-PD average |
+| Measure | Weight in the demo | MA-PD cut points (2, 3, 4, 5 stars) | MA-PD average |
 | --- | --- | --- | --- |
 | D08 Medication Adherence for Diabetes Medications | 3 | 86, 89, 91, 93 | 89% |
 | D09 Medication Adherence for Hypertension (RAS antagonists) | 3 | 84, 88, 90, 93 | 89% |
@@ -19,6 +19,10 @@ https://www.cms.gov/files/document/2027-tech-notes-2026-09-30.pdf
 | D13 Polypharmacy: Use of Multiple Anticholinergic Medications in Older Adults (Poly-ACH), lower is better | 1 | 15, 11, 7, 5 | 9% |
 
 Higher-is-better cut points are the lower bound for each star. Lower-is-better cut points are the upper bound (a rate at or below 8% earns 5 stars on COB). Measure scores are rounded to whole percents before cut points apply (Technical Notes, "Rounding Rules for Measure Scores").
+
+Attachment G assigns weight 3 to each of D08, D09 and D10 for most MA-PD contracts. The weight is zero for contracts serving only Puerto Rico. Moving a measure from three to four stars increases its contribution to the weighted score wherever its weight is positive. The displayed overall rating can stay the same. [CMS 2027 Technical Notes, Attachment G](https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=146)
+
+Established Medicare Advantage contracts generally need at least four stars overall for the quality bonus to raise their payment benchmark, subject to county caps. The 2027 ratings inform 2028 MA quality bonuses. This program applies to Medicare Advantage. Stand-alone Part D plans receive no MA quality bonus, and CMS does not pay pharmacies a quality bonus for individual refills. [CMS 2027 Star Ratings fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-advantage-part-d-star-ratings) · [MedPAC March 2026 report, chapter 12](https://www.medpac.gov/wp-content/uploads/2026/03/Mar26_Ch12_MedPAC_Report_To_Congress_SEC.pdf)
 
 From the same document:
 - Adherence denominator: at least two fills on unique dates of service, a treatment period from the first fill to year end of at least 91 days, age 18 or older.
@@ -41,7 +45,7 @@ Zip: https://www.cms.gov/files/zip/2026-star-ratings-data-tables.zip (SHA-256 a7
 
 `scripts/cms-derive.mjs` downloads both, checks the checksums and keeps only what the desk needs in `data/cms/star-ratings-2027-partd.json`: contract ID, MA-PD or PDP, the six Part D measure scores and stars, the 2025 disaster share and the 2026 stars. CMS renumbered the measures between years (SUPD was D12 in the 2026 ratings, and COB and Poly-ACH were not rated), so columns are matched by measure name.
 
-- Of 735 contracts in the tables, 687 are MA-PD. 567 have a published score on at least one adherence measure, and 385 of those had a rounded public score one whole percentage point below the next cut point on at least one of D08, D09 and D10. This count includes disaster-held scores and describes score proximity, not the number of members needed or a guaranteed rating or bonus gain.
+- CMS rated 687 of the 735 contracts as MA-PD. Of the 567 with a published adherence score, 385 had a rounded score one percentage point below the next cut on at least one of D08, D09 and D10. Both counts include two Section 1876 Cost contracts with drug coverage, which CMS rates as MA-PD. The count includes disaster-held scores and measures distance to a refill cutoff. [CMS 2027 Technical Notes, Tables 1 and 3](https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=13)
 - Scores are whole percents, and CMS assigns stars from them. The desk's star logic gives CMS's published star on 3,320 of 3,336 MA-PD contract scores across the six measures.
 - The other 16 are all D08 scores at contracts with at least 25% of members in 2025 disaster areas. Under the extreme and uncontrollable circumstances policy, those contracts receive the higher of their 2026 or 2027 measure star (Technical Notes, page 9), and in all 16 the published star is the 2026 one.
 

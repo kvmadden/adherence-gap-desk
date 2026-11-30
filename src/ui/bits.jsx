@@ -21,7 +21,7 @@ export function Stars({ n, size = 14 }) {
 
 // A rate on a track with the cut points as ticks. Higher-is-better tracks run 78 to 98%,
 // lower-is-better tracks run from 24 down to 0% so "better" is always to the right.
-// With `hist` ([score, plans] pairs from CMS's 2027 ratings) it draws where real MA-PD plans scored,
+// With `hist` ([score, plans] pairs from CMS's 2027 ratings) it draws where contracts rated as MA-PD scored,
 // gold where a score sat one point short of the next star. Scores off the axis are not drawn.
 export function Track({ m, hist }) {
   const hi = m.higherIsBetter;
@@ -34,7 +34,7 @@ export function Track({ m, hist }) {
   const bars = hist ? hist.filter(([s]) => pos(s) >= 0 && pos(s) <= 100) : [];
   const most = Math.max(1, ...bars.map(([, n]) => n));
   const values = scoreValues(m, bars, hist?.reduce((sum, [, count]) => sum + count, 0) ?? 0);
-  if (!hist) values.push({ key: 'national', label: 'National average', text: `The 2027 CMS average for Medicare Advantage drug plans was ${NATIONAL[m.id]}%.` });
+  if (!hist) values.push({ key: 'national', label: 'National average', text: `The 2027 CMS average for contracts rated as Medicare Advantage drug plans was ${NATIONAL[m.id]}%.` });
   return (
     <ChartValues label={`Inspect ${m.short.toLowerCase()} measure chart values`} items={values}>
     <div role="img" aria-label={`${m.label}. Plan score ${m.rate.toFixed(1)}%. ${m.higherIsBetter ? 'Higher' : 'Lower'} is better.`} className={hist ? 'track withhist' : 'track'}>

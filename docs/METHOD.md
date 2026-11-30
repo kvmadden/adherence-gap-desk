@@ -15,7 +15,9 @@ The ranking weights and the projection are planning guesses. The projection's on
 
 ## Real plans
 
-The plan view sets the synthetic plan against every Medicare Advantage drug plan in CMS's public 2027 Star Ratings data tables. Bars show how many plans scored each whole percent on each measure, and gold marks the scores one point short of the next star. In those ratings, 385 of 567 Medicare Advantage drug plans with an adherence score sat one point short of the next star on at least one adherence measure. That is the case for working the October list carefully: for two in three plans, one more point on a triple-weighted measure would have meant another star.
+The bars show scores for contracts CMS rated as Medicare Advantage drug plans, including drug-offering Section 1876 Cost contracts. Gold marks a rounded score one percentage point below the next measure star. In CMS’s final 2027 ratings, 385 of 567 contracts with an adherence score were that close on at least one of the three refill measures. This count cannot show how close any contract was to an overall quality bonus.
+
+Before pricing a possible bonus, the buyer should recalculate its own overall rating with the adherence measure one star higher and every other measure fixed. A measure gain can raise the weighted score while leaving the overall rating in the same band. [Weights and bonus rules](SOURCES.md#measure-rules-weights-and-cut-points)
 
 The same data checks the desk. Its cut points equal CMS's cut point file on all six measures, and its star logic gives CMS's published star on every real score except 16, which CMS held at the contract's higher 2026 star under its disaster policy. Details and checksums are in [SOURCES.md](SOURCES.md).
 
@@ -30,6 +32,8 @@ The desk makes no outcome claim before a pilot.
 - **Logging.** In the demo, a reached call records whether the member agreed to a fix and which barrier the pharmacist found. Other calls record only the outcome. The log clears on refresh. The pilot would retain the entries and add the specific fix offered and the follow-up date.
 - **Sizing and decision.** Before the first call, size the arms from the plan's own prior-year rate for members like these, and set the smallest difference that would justify adopting the desk. If the desk arm does not clear it, the barrier log shows whether the ranking or the fix fell short.
 - **Timeline.** Calls in October, readout in February.
+
+The separate pickup pilot would randomize eligible members to usual outreach with or without the pharmacy’s help. The plan would pay the pharmacy for agreed gaps confirmed closed in later claims. A paid refill shows dispensing. Annual adherence requires enough covered days over the full treatment period. To decide whether to expand, compare the added pharmacy fees and operating costs with the additional members reaching 80% versus usual outreach. Include pharmacist minutes and pickup waits in the decision.
 
 ## The simulator
 
