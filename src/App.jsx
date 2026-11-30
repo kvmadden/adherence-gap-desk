@@ -60,13 +60,16 @@ export default function App() {
         {(tab === 'pilot' || tab === 'proof') && <Pilot data={data} />}
       </main>
       <footer className="foot">
-        <div className="foot-text">
-          <p>Independent portfolio work by Kevin Madden. Not affiliated with or sponsored by any employer. Built on personal time and equipment, using only public or synthetic data.</p>
-          <p>Measure rules, cut points and real plan scores from CMS's 2027 Star Ratings.</p>
+        <div className="foot-inner">
+          <div className="foot-credit">
+            <p className="credit-line">Independent portfolio work by Kevin Madden.</p>
+            <p>Not affiliated with or sponsored by any employer. Built on personal time and equipment, using only public or synthetic data.</p>
+          </div>
+          <div className="foot-reference">
+            <p>Measure rules, cut points and real plan scores from the <a href={data.market?.source?.page}>CMS 2027 Star Ratings tables</a>.</p>
+            {tab === 'pharmacy' ? <PharmacyPilotLink /> : <a href="#/pilot">See the pilot design</a>}
+          </div>
         </div>
-        {tab === 'pharmacy'
-          ? <PharmacyPilotLink />
-          : <a href="#/pilot">How a pilot would prove it</a>}
       </footer>
     </div></ChartTooltips>
   );

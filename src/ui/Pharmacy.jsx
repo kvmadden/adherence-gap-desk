@@ -31,39 +31,17 @@ export const PAYS = [
 const COLS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // One square per member, filled row by row in reach order.
-export function Units({ plan, cols, cell = 9, gap = 2, labels }) {
+export function Units({ plan, cols, cell = 9, gap = 2, className }) {
   const order = REACH.flatMap((s) => Array(plan[s.key]).fill(s));
   const rows = Math.ceil(order.length / cols);
   const step = cell + gap;
   const W = cols * step - gap;
   const H = rows * step - gap;
-  // Where each segment's first and last square sit, for the leader lines.
-  let at = 0;
-  const marks = REACH.map((s) => {
-    const a = at;
-    at += plan[s.key];
-    return { ...s, rowFrom: Math.floor(a / cols), rowTo: Math.floor((at - 1) / cols) };
-  });
-  const walk = marks[0];
-  const call = marks[1];
-  const LW = labels ? 300 : 0;
   return (
-    <svg className={labels ? 'a-units wide' : 'a-units narrow'} viewBox={`0 0 ${W + LW} ${H + (labels ? 36 : 0)}`} role="img" aria-label={REACH.map((s) => `${plan[s.key]} ${s.label}`).join('. ')}>
+    <svg className={`a-units ${className}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={REACH.map((s) => `${plan[s.key]} ${s.label}`).join('. ')}>
       {order.map((segment, i) => (
         <rect key={i} x={(i % cols) * step} y={Math.floor(i / cols) * step} width={cell} height={cell} data-mark={segment.key} className={`u ${segment.tone}`} />
       ))}
-      {labels && (
-        <g className="a-anno">
-          <line x1={W + 8} x2={W + 24} y1={((walk.rowFrom + walk.rowTo) / 2) * step} y2={((walk.rowFrom + walk.rowTo) / 2) * step} />
-          <text x={W + 32} y={((walk.rowFrom + walk.rowTo) / 2) * step - 14} className="big walk">{n(plan['walk-in'])}</text>
-          <text x={W + 32} y={((walk.rowFrom + walk.rowTo) / 2) * step + 12}>have a refill due at a pharmacy</text>
-          <text x={W + 32} y={((walk.rowFrom + walk.rowTo) / 2) * step + 32}>counter in the next 30 days</text>
-          <line x1={W + 8} x2={W + 24} y1={((call.rowFrom + call.rowTo) / 2) * step + 4} y2={((call.rowFrom + call.rowTo) / 2) * step + 4} />
-          <text x={W + 32} y={((call.rowFrom + call.rowTo) / 2) * step + 9}><tspan className="num call">{n(plan['store-call'])}</tspan> use a pharmacy but are</text>
-          <text x={W + 32} y={((call.rowFrom + call.rowTo) / 2) * step + 29}>overdue or on 90-day fills</text>
-          <text x={W + 32} y={H + 30}><tspan className="num">{n(plan.mail)}</tspan> mail order only, <tspan className="num">{n(plan.none)}</tspan> no recent fill</text>
-        </g>
-      )}
     </svg>
   );
 }
@@ -175,21 +153,28 @@ export default function Pharmacy({ data, section }) {
       <section className="a-store f-units">
         <div className="a-sechead">
           <h2>Across the synthetic plan, how {n(ph.planMembersWithGaps)} gap members next meet a pharmacy</h2>
-          <p>Each square is one member. Synthetic claims through September 30. A real plan can count this from its own claims.</p>
         </div>
-        <figure className="a-fig">
+        <figure className="reach-figure">
           <ChartValues label="Inspect pharmacy reach groups" items={REACH.map(group => ({
             key: group.key, label: group.short,
             text: n(ph.plan[group.key]) + ' of ' + n(ph.planMembersWithGaps) + ' synthetic members with an open gap.',
           }))}>
-            <Units plan={ph.plan} cols={40} labels />
-            <Units plan={ph.plan} cols={34} />
+            <Units plan={ph.plan} cols={40} className="wide" />
+            <Units plan={ph.plan} cols={34} className="narrow" />
           </ChartValues>
-          <ul className="a-narrowkey">
-            {REACH.map((s) => (
-              <li key={s.key} className={s.tone}><i /><span className="num">{n(ph.plan[s.key])}</span> {s.label}</li>
-            ))}
-          </ul>
+          <figcaption>
+            <p className="unit-count">Each square is one member.</p>
+            <ul className="reach-key" aria-label="Members by next pharmacy contact">
+              {REACH.map(group => (
+                <li key={group.key}>
+                  <i data-group={group.key} aria-hidden="true" />
+                  <strong>{n(ph.plan[group.key])}</strong>
+                  <span className="reach-label">{group.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="reach-source">Based on synthetic claims through September 30. A plan can calculate these counts from its own claims.</p>
+          </figcaption>
         </figure>
       </section>
 

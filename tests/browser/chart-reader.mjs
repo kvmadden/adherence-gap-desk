@@ -146,3 +146,34 @@ test('reverse Tab reveals the picker below the sticky masthead on a narrow phone
     await tip.waitFor({ state: 'hidden' });
   }
 });
+
+test('chart keys describe the plotted marks and footer links reach the correct pilot', async () => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(base + '#/plan');
+  const legend = page.getByRole('list', { name: 'Score chart key' });
+  await legend.waitFor();
+  await page.getByRole('button', { name: 'Baseline' }).click();
+  assert.equal(await legend.locator('li').count(), 2);
+  await page.getByRole('button', { name: 'Reach the next cut' }).click();
+  assert.equal(await legend.locator('li').count(), 3);
+  assert.match(await legend.innerText(), /Scenario score/);
+  const source = page.locator('.chart-scale a');
+  const foot = page.getByRole('contentinfo');
+  assert.equal(await foot.getByRole('link', { name: 'CMS 2027 Star Ratings tables' }).getAttribute('href'), await source.getAttribute('href'));
+  const pilot = foot.getByRole('link', { name: 'See the pilot design' });
+  await pilot.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'What the demo logs' }).waitFor();
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Store' }).click();
+  const groups = page.getByRole('list', { name: 'Members by next pharmacy contact' });
+  await groups.waitFor();
+  assert.equal(await groups.locator('li').count(), 4);
+  for (const row of await groups.locator('li').all()) {
+    const mark = await row.locator('i').boundingBox();
+    assert.equal(mark.height, mark.width);
+  }
+  await foot.getByRole('link', { name: 'Pharmacy encounter pilot' }).tap();
+  assert.equal(new URL(page.url()).hash, '#/pharmacy?section=pilot');
+  await page.getByRole('heading', { name: 'Pharmacy encounter pilot' }).waitFor();
+});

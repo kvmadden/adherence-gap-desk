@@ -111,7 +111,12 @@ export default function Plan({ data, go }) {
           <figure className="a-fig">
             <figcaption>
               <strong>{h.label}: {n(hm.plans)} Medicare Advantage drug plans with a score</strong>
-              <span>CMS 2027 scores are rounded to whole percentages. Showing 78% to 98%. Gold is one point below a cut. Teal is the selected score.</span>
+              <p className="chart-scale"><a href={mk.source.page}>CMS 2027 Star Ratings</a> · Rounded to whole percentages, 78% to 98% shown.</p>
+              <ul className="score-key" aria-label="Score chart key">
+                <li><i className="near-key" aria-hidden="true" />One point below a cut</li>
+                <li><i className="score-dot" aria-hidden="true" />{extra ? 'Scenario score' : 'December 31 projection'}</li>
+                {extra > 0 && <li><i className="baseline-key" aria-hidden="true" />Baseline projection</li>}
+              </ul>
             </figcaption>
             <CutChart m={h} hist={hm.hist} scenarioRate={scenarioRate} extra={extra} />
             {h.toNext > 0 && <div className="cut-scenario">
@@ -119,10 +124,12 @@ export default function Plan({ data, go }) {
               <input id="extra-members" type="range" min="0" max={h.toNext} value={extra} onChange={event => setExtra(Number(event.target.value))} />
               <div className="cut-ends"><button type="button" aria-pressed={extra === 0} onClick={() => setExtra(0)}>Baseline</button><button type="button" aria-pressed={extra === h.toNext} onClick={() => setExtra(h.toNext)}>Reach the next cut</button></div>
               <p role="status"><strong>{scenarioRate.toFixed(1)}% · {scenarioStars} stars</strong> with {n(h.num + extra)} of {n(h.den)} eligible members reaching the threshold.</p>
-              <p className="a-src">The slider changes the synthetic numerator. The eligible population stays fixed. An outreach call does not guarantee a refill.</p>
+              <p className="a-src">The slider keeps the eligible population fixed. An outreach call does not guarantee a refill.</p>
             </div>}
-            <p className="a-fact"><b>{mk.oneAway} of {mk.plans}</b> Medicare Advantage drug contracts had a rounded public score one percentage point below the next adherence cut point in CMS's 2027 ratings.</p>
-            <p className="a-src">Real bars and cut points from the <a href={mk.source.page}>CMS 2027 Star Ratings tables</a>. The baseline dot is this synthetic plan’s December 31 projection.</p>
+            <p className="market-fact">
+              <strong>{mk.oneAway} of {mk.plans}</strong>
+              <span>Medicare Advantage drug contracts scored one percentage point below the next adherence cut in the 2027 CMS ratings.</span>
+            </p>
           </figure>
         )}
       </section>
@@ -130,7 +137,11 @@ export default function Plan({ data, go }) {
       <section className="a-multi">
         <div className="a-sechead">
           <h2>All six measures, if nothing changes</h2>
-          <p>Each strip shows rounded scores for Medicare Advantage drug plans in the 2027 CMS ratings. Ticks mark the star cut points. The dot is the synthetic plan.</p>
+          <p>Rounded Medicare Advantage drug plan scores in the 2027 CMS ratings.</p>
+          <ul className="score-key" aria-label="Measure strip key">
+            <li><i className="cut-key" aria-hidden="true" />Star cut point</li>
+            <li><i className="plan-key" aria-hidden="true" />Fictional plan</li>
+          </ul>
         </div>
         <div className="a-grid">
           {[...data.measures, ...data.safetyMeasures].map((m) => {
@@ -169,7 +180,11 @@ export default function Plan({ data, go }) {
           ))}
         </ul>
       </section>
-      <p className="a-note">Adherence rates are projected to December 31 from each member's own refill pattern through September 30, a simple rule of thumb a pilot would test. Safety rates are part-year. Cut points are CMS's 2027 Star Ratings, standing in for the 2028 ratings this year's data feeds.</p>
+      <dl className="measure-notes">
+        <dt>Adherence</dt><dd>December 31 projections use each member’s refill pattern through September 30. A pilot would test that assumption.</dd>
+        <dt>Safety</dt><dd>Part-year rates through September 30.</dd>
+        <dt>Cut points</dt><dd>The 2027 CMS cut points stand in for the 2028 ratings this year’s data feeds.</dd>
+      </dl>
     </div>
   );
 }
