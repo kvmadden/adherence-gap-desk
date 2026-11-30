@@ -4,6 +4,7 @@ import Plan from './ui/Plan.jsx';
 import SaveList from './ui/SaveList.jsx';
 import Safety from './ui/Safety.jsx';
 import Formulary from './ui/Formulary.jsx';
+import { featuredPickup, PickupEncounter } from './ui/FeaturedPickup.jsx';
 import Pilot from './ui/Pilot.jsx';
 import Pharmacy, { PharmacyPilotLink } from './ui/Pharmacy.jsx';
 
@@ -25,7 +26,9 @@ export default function App() {
   const [data, setData] = useState(null);
   const [route, setRoute] = useState(readHash());
   const { tab, params } = route;
-  const viewTitle = tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
+  const pickup = featuredPickup(data?.pharmacy);
+  const openPickup = tab === 'pharmacy' && pickup && params.get('pickup') === pickup.id;
+  const viewTitle = openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
     : tab === 'pilot' || tab === 'proof' ? 'Call pilot' : TABS.find(item => item.key === tab)?.label;
   useEffect(() => {
     document.title = viewTitle ? `Stars Desk · ${viewTitle}` : 'Stars Desk';
@@ -57,11 +60,13 @@ export default function App() {
         </nav>
       </header>
       <main>
-        {tab === 'plan' && <Plan data={data} go={go} />}
+        {tab === 'plan' && <Plan data={data} go={go} pickup={pickup} />}
         {tab === 'list' && <SaveList data={data} params={params} go={go} />}
         {tab === 'safety' && <Safety data={data} params={params} />}
         {tab === 'formulary' && <Formulary data={data} params={params} />}
-        {tab === 'pharmacy' && <Pharmacy data={data} section={params.get('section')} />}
+        {tab === 'pharmacy' && (openPickup
+          ? <PickupEncounter row={pickup} member={data.members[pickup.id]} store={data.pharmacy.store} />
+          : <Pharmacy data={data} pickup={pickup} section={params.get('section')} />)}
         {(tab === 'pilot' || tab === 'proof') && <Pilot data={data} />}
       </main>
       <footer className="foot">

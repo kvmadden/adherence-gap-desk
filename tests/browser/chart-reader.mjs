@@ -219,7 +219,7 @@ test('both plan entries lead to the pickup questions and their separate claims c
     assert.match(await opening.locator('.a-stand').innerText(), /eligible members.*refills cover at least 80%.*December 31/i);
     assert.match(await opening.locator('.a-why').innerText(), /would pay pharmacies when later claims confirm a refill gap closed.*usual outreach/);
     assert.match(await opening.locator('.market-fact').innerText(), /385 of 567\s+contracts CMS rated as Medicare Advantage drug plans and scored on adherence/);
-    await opening.getByRole('link', { name: 'the next pickup' }).click();
+    await opening.getByRole('link', { name: 'Full pickup schedule' }).click();
     await page.locator('#pharmacy-overview-title').waitFor();
   }
   await page.goto(base + '#/pharmacy');
@@ -271,4 +271,52 @@ test('section navigation keeps the masthead and headings on the same grid', asyn
       assert.deepEqual([brand.x, tabs.x, heading.x], [gutter, navX, gutter], `${width}px ${route}`);
     }
   }
+});
+
+test('the first pickup link opens the scheduled patient and lets him choose before any confirmation', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(base);
+  const entry = page.getByRole('link', { name: 'Open Thomas’s pickup', exact: true });
+  await entry.waitFor();
+  const box = await entry.boundingBox();
+  assert(box.y >= 0 && box.y + box.height <= 844 && box.height >= 44);
+  const hash = '#/pharmacy?pickup=M-22666';
+  assert.equal(await entry.getAttribute('href'), hash);
+  await entry.focus();
+  await page.keyboard.press('Enter');
+  const heading = page.getByRole('heading', { name: 'Thomas Brannigan’s pickup' });
+  await heading.waitFor();
+  assert.equal(new URL(page.url()).hash, hash);
+  assert(await heading.evaluate(el => document.activeElement === el));
+  const encounter = page.locator('.pickup-encounter');
+  assert.match(await encounter.innerText(), /Oct 2/);
+  assert.match(await encounter.innerText(), /glimepiride/i);
+  const choices = encounter.getByRole('radio');
+  assert.equal(await choices.count(), 2);
+  assert.equal(await encounter.locator(':checked').count(), 0);
+  await choices.last().check();
+  assert.match(await encounter.getByRole('status').innerText(), /request a 90-day prescription/i);
+  await choices.first().check();
+  assert.match(await encounter.getByRole('status').innerText(), /keep.*30-day/i);
+  assert.match(await encounter.innerText(), /if.*wants.*prescriber.*review.*statin/i);
+  assert.match(await encounter.innerText(), /later claims.*fill date and days supplied/i);
+  assert.match(await encounter.innerText(), /80%.*treatment days/i);
+  assert.match(await encounter.innerText(), /overall rating determines bonus eligibility.*single refill earns no quality bonus/i);
+  await page.goBack();
+  await entry.waitFor();
+  await page.goForward();
+  await heading.waitFor();
+  await page.reload();
+  await heading.waitFor();
+  assert.equal(await encounter.locator(':checked').count(), 0);
+  await encounter.getByRole('link', { name: 'Full pickup schedule' }).click();
+  await page.locator('#pharmacy-overview-title').waitFor();
+  const firstDay = page.locator('.c-cell[aria-pressed="true"]');
+  assert.match(await firstDay.getAttribute('aria-label'), /^Oct 1:/);
+  await page.getByRole('button', { name: /^Oct 2:/ }).click();
+  await page.getByRole('row', { name: /Thomas Brannigan/ }).getByRole('link').click();
+  await heading.waitFor();
+  await page.goto(base + '#/pharmacy?pickup=unknown');
+  await page.locator('#pharmacy-overview-title').waitFor();
+  assert.equal(await heading.count(), 0);
 });
