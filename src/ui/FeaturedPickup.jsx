@@ -22,6 +22,7 @@ export function PickupEncounter({ row, member, store }) {
   const name = firstName(row.name);
   const history = member?.measures.find(m => m.drug === row.drug);
   const lastFill = history?.fills.at(-1);
+  const earlierGap = history?.state === 'open' && history.segments.length > 1;
   const statin = row.actions.find(action => action.measure === 'D11');
   useEffect(() => {
     heading.current.focus({ preventScroll: true });
@@ -32,7 +33,7 @@ export function PickupEncounter({ row, member, store }) {
       <header className="a-copy">
         <p className="a-kicker">Fictional pickup <span>·</span> {dayLabel(row.next)} <span>·</span> {store}</p>
         <h1 ref={heading} tabIndex={-1}>{row.name}’s pickup</h1>
-        <p className="a-stand">{name} is due for {row.drug}.{lastFill && <> His last fill on {dayLabel(lastFill[0])} supplied {lastFill[1]} days.</>}</p>
+        <p className="a-stand">{name} is due for {row.drug} today.{earlierGap && ' Earlier fills left days without supply.'}</p>
       </header>
       <div className="pickup-columns">
         <section className="pickup-question">
@@ -48,9 +49,8 @@ export function PickupEncounter({ row, member, store }) {
           </fieldset>
           <div className="pickup-response" role="status">
             {supply === 30 && <p>Keep his 30-day refill schedule. Offer auto-refill only if he wants it.</p>}
-            {supply === 90 && <p>Offer to request a 90-day prescription from his prescriber. Keep the current schedule until a new prescription arrives. Ask separately about auto-refill.</p>}
+            {supply === 90 && <p>Offer to request a 90-day prescription from his prescriber. Keep the current schedule unless the prescriber authorizes a change. Ask separately about auto-refill.</p>}
           </div>
-          {statin && <p className="pickup-separate"><strong>{statin.label}</strong> {statin.action}</p>}
         </section>
         <section className="pickup-payment">
           <h2>What would the plan pay for?</h2>
@@ -60,6 +60,11 @@ export function PickupEncounter({ row, member, store }) {
           <a href="#/pharmacy?section=pilot">Read the pickup pilot terms</a>
         </section>
       </div>
+      <details className="pickup-record">
+        <summary>View the pickup record</summary>
+        {lastFill && <p>Last {row.drug} fill on {dayLabel(lastFill[0])} for {lastFill[1]} days. The diabetes adherence record shows {history.covered} covered days through the last claims update.</p>}
+        {statin && <p><strong>{statin.label}.</strong> {statin.action}</p>}
+      </details>
       <a className="pickup-schedule" href="#/pharmacy">Full pickup schedule</a>
     </article>
   );
