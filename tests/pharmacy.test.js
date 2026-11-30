@@ -1,7 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { reachAt, memberGaps, counterAction, COUNTER_DAYS } from '../src/engine/pharmacy.js';
+import { reachAt, memberGaps, counterAction, pickupCalendar, COUNTER_DAYS } from '../src/engine/pharmacy.js';
 
 const f = (day, ds, pharmacy, drug = 'lisinopril', measure = 'D09') => ({ day, daysSupply: ds, pharmacy, ingredients: [drug], measure });
+
+it('keeps every pickup in order for selectable days and only counts later days', () => {
+  const counts = [7, 9, 0, 1, 0, 0, 3, 8];
+  const asOf = 273;
+  const pickups = counts.flatMap((count, offset) =>
+    Array.from({ length: count }, (_, i) => ({ id: `${offset}-${i}`, next: asOf + offset })),
+  );
+  const { week, month } = pickupCalendar(pickups, asOf);
+  expect(month).toHaveLength(COUNTER_DAYS);
+  expect(month.slice(0, counts.length).map((d) => d.count)).toEqual(counts);
+  expect(week.map((d) => d.day - asOf)).toEqual([0, 1, 3, 6]);
+  for (const { day, count, rows } of week) {
+    expect(rows).toHaveLength(count);
+    expect(rows).toEqual(pickups.filter((p) => p.next === day));
+  }
+});
 
 describe('store reach', () => {
   it('counter when a refill here falls due within 30 days', () => {

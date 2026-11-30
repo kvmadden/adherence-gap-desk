@@ -90,13 +90,46 @@ export function Calendar({ month, week, day, setDay, asOf }) {
           );
           const style = { '--shade': shade };
           return pickable.has(d.day) ? (
-            <button key={i} className={`c-cell pick${dark ? ' dark' : ''}${d.day === day ? ' on' : ''}`} style={style} onClick={() => setDay(d.day)} aria-pressed={d.day === day} aria-label={`${dayLabel(d.day)}: ${d.count} gap members due`}>{inner}</button>
+            <button key={i} className={`c-cell pick${dark ? ' dark' : ''}${d.day === day ? ' on' : ''}`} style={style} onClick={() => setDay(d.day)} aria-controls="daily-pickups" aria-pressed={d.day === day} aria-label={`${dayLabel(d.day)}: ${d.count} gap members due`}>{inner}</button>
           ) : (
             <span key={i} className={`c-cell${dark ? ' dark' : ''}`} style={style}>{inner}</span>
           );
         })}
       </div>
     </div>
+  );
+}
+
+function PickupRow({ row }) {
+  return (
+    <tr>
+      <th scope="row"><strong>{row.name}</strong><span>Picking up {row.drug}</span></th>
+      <td>{row.actions.map((a) => <p key={a.measure}><span>{a.label}</span>{a.action}</p>)}</td>
+    </tr>
+  );
+}
+
+function PickupTable({ picked, asOf }) {
+  const [expanded, setExpanded] = useState(false);
+  const previewSize = 6;
+  const extra = picked.rows.slice(previewSize);
+  return (
+    <table className="a-pickups">
+      <caption id="pickup-day">{dayFull(picked.day, asOf)}: {picked.count} gap members due to pick up</caption>
+      <tbody>
+        {picked.rows.slice(0, previewSize).map((r) => <PickupRow key={r.id} row={r} />)}
+      </tbody>
+      {extra.length > 0 && <>
+        <tbody><tr><td colSpan="2">
+          <button type="button" className="link" aria-expanded={expanded} aria-controls="additional-pickups" onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Hide additional pickups' : `Show ${extra.length} more pickup${extra.length === 1 ? '' : 's'}`}
+          </button>
+        </td></tr></tbody>
+        <tbody id="additional-pickups" hidden={!expanded}>
+          {extra.map((r) => <PickupRow key={r.id} row={r} />)}
+        </tbody>
+      </>}
+    </table>
   );
 }
 
@@ -126,25 +159,15 @@ export default function Pharmacy({ data, section }) {
           <figcaption>
             <strong>Refills due at {ph.store} from members with an open gap, next 30 days</strong>
             <span>Darker days have more due. Pick a day this week to see who is coming in.</span>
+            {picked && <span className="pickup-cue" role="status">{dayLabel(day)} pickups start with {picked.rows[0].drug}.</span>}
           </figcaption>
           <Calendar month={ph.month || []} week={ph.week} day={day} setDay={setDay} asOf={asOf} />
         </figure>
       </section>
 
       {picked && (
-        <section className="a-store f-day">
-          <table className="a-pickups">
-            <caption>{dayFull(picked.day, asOf)}: {picked.count} gap members due to pick up</caption>
-            <tbody>
-              {picked.rows.map((r) => (
-                <tr key={r.id}>
-                  <th scope="row"><strong>{r.name}</strong><span>Picking up {r.drug}</span></th>
-                  <td>{r.actions.map((a) => <p key={a.measure}><span>{a.label}</span>{a.action}</p>)}</td>
-                </tr>
-              ))}
-            </tbody>
-            {picked.count > picked.rows.length && <tfoot><tr><td colSpan="2">and {picked.count - picked.rows.length} more that day</td></tr></tfoot>}
-          </table>
+        <section id="daily-pickups" className="a-store f-day" aria-labelledby="pickup-day">
+          <PickupTable key={day} picked={picked} asOf={asOf} />
         </section>
       )}
 

@@ -27,7 +27,7 @@ The desk makes no outcome claim before a pilot.
 - **Design.** Randomize members into two arms with equal call capacity. Arm A: the team's current list and script. Arm B: the desk's list and matched fix. Both arms keep the plan's standard refill reminders. Pharmacists can override the list, and no member is denied a clinical call.
 - **Main outcome.** Share of each arm at or above 80% PDC on December 31, computed with the CMS rules on the plan's own claims once December claims settle.
 - **Other outcomes.** Saves per 100 calls. Reach rate. How often the desk's barrier guess matched the barrier the pharmacist found on the call (the first real test of the rulebook). How close the year-end projection came for the arm-A members.
-- **Logging.** Every call records reached or not, the barrier found, the fix offered and accepted, and a follow-up date. The app's Log call outcome button captures these.
+- **Logging.** In the demo, a reached call records whether the member agreed to a fix and which barrier the pharmacist found. Other calls record only the outcome. The log clears on refresh. The pilot would retain the entries and add the specific fix offered and the follow-up date.
 - **Sizing and decision.** Before the first call, size the arms from the plan's own prior-year rate for members like these, and set the smallest difference that would justify adopting the desk. If the desk arm does not clear it, the barrier log shows whether the ranking or the fix fell short.
 - **Timeline.** Calls in October, readout in February.
 
