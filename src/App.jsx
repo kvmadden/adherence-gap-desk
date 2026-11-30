@@ -65,7 +65,7 @@ export default function App() {
         {tab === 'safety' && <Safety data={data} params={params} />}
         {tab === 'formulary' && <Formulary data={data} params={params} />}
         {tab === 'pharmacy' && (openPickup
-          ? <PickupEncounter row={pickup} member={data.members[pickup.id]} store={data.pharmacy.store} />
+          ? <PickupEncounter row={pickup} member={data.members[pickup.id]} store={data.pharmacy.store} plan={data.plan} />
           : <Pharmacy data={data} pickup={pickup} section={params.get('section')} />)}
         {(tab === 'pilot' || tab === 'proof') && <Pilot data={data} />}
       </main>

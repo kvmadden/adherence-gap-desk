@@ -356,3 +356,16 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 @media (max-width: 860px) {
   .pickup-columns { grid-template-columns: 1fr; gap: 24px; margin-top: 24px; }
 }
+
+.pickup-attest { margin-top: 16px; }
+.pickup-attest label { padding-inline: 0; border-color: transparent; background: transparent; }
+.pickup-attest p, .entry-credit, .handoff-meta { font-size: 14px; color: var(--muted); }
+.pickup-attest p { margin: 4px 0 16px; }
+.pickup-handoff h2 { font: 600 clamp(1.5rem, 3vw, 2rem)/1.2 var(--serif); margin-bottom: 8px; }
+.pickup-handoff h3 { font-size: 1rem; margin: 0 0 4px; }
+.pickup-handoff p { margin: 0 0 8px; }
+.handoff-facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 16px 0; }
+.handoff-facts dt { color: var(--muted); }
+.handoff-facts dd { margin: 0; }
+.pickup-followup { border-left: 3px solid var(--teal); padding-left: 12px; }
+.pickup-contact, .pickup-evidence { margin: 16px 0; }
