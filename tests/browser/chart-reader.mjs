@@ -121,3 +121,28 @@ test('the enlarged scenario label clears all axis ticks', async () => {
   });
   assert(clear);
 });
+
+test('reverse Tab reveals the picker below the sticky masthead on a narrow phone and in landscape', async () => {
+  for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(base + '#/plan');
+    await page.reload();
+    const next = page.getByRole('button', { name: 'Reach the next cut' });
+    await next.tap();
+    await next.focus();
+    for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+Tab');
+    const picker = page.getByRole('combobox', { name: 'Inspect diabetes scenario chart values' });
+    await page.waitForFunction(() => {
+      const el = document.activeElement;
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return el.matches('.chart-values select') && r.top >= document.querySelector('.top').getBoundingClientRect().bottom
+        && r.bottom <= innerHeight && el.contains(hit);
+    }, null, { timeout: 2000 });
+    const tip = page.getByRole('tooltip');
+    await tip.waitFor();
+    assert.equal(await picker.getAttribute('aria-describedby'), await tip.getAttribute('id'));
+    await picker.press('Escape');
+    await tip.waitFor({ state: 'hidden' });
+  }
+});

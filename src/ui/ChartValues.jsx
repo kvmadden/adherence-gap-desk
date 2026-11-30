@@ -3,6 +3,19 @@ import { createPortal } from 'react-dom';
 
 const Inspector = createContext(null);
 
+// Both focus and the callout use the space below the actual sticky header.
+function visibleArea(anchor) {
+  const view = window.visualViewport;
+  const x = view?.offsetLeft ?? 0;
+  const y = view?.offsetTop ?? 0;
+  const header = anchor.closest('dialog')?.querySelector('.member-tools') || document.querySelector('.top');
+  return {
+    left: x + 8, right: x + (view?.width ?? innerWidth) - 8,
+    top: Math.max(y, header?.getBoundingClientRect().bottom ?? 0) + 8,
+    bottom: y + (view?.height ?? innerHeight) - 8,
+  };
+}
+
 // Keep one callout open across charts. In a native dialog it must share the dialog's top layer.
 export function ChartTooltips({ children }) {
   const [tip, setTip] = useState(null);
@@ -26,13 +39,7 @@ export function ChartTooltips({ children }) {
     const el = box.current;
     function place() {
       if (!anchor.isConnected || !anchor.getClientRects().length) return close();
-      const view = window.visualViewport;
-      const left = (view?.offsetLeft ?? 0) + 8;
-      const right = left + (view?.width ?? innerWidth) - 16;
-      const bottom = (view?.offsetTop ?? 0) + (view?.height ?? innerHeight) - 8;
-      const dialog = anchor.closest('dialog');
-      const header = (dialog?.querySelector('.member-tools') || document.querySelector('.top'))?.getBoundingClientRect();
-      const top = Math.max(view?.offsetTop ?? 0, header?.bottom ?? 0) + 8;
+      const { left, right, top, bottom } = visibleArea(anchor);
       const r = anchor.getBoundingClientRect();
       if (r.bottom < top - 8 || r.top > bottom || r.right < left || r.left > right) return close();
       el.style.maxWidth = Math.max(1, right - left) + 'px';
@@ -113,7 +120,13 @@ export function ChartValues({ label, items, children }) {
       else open(mark.dataset.mark, mark, 'pinned');
     }}>{children}</div>
     <select aria-label={label} aria-describedby={active ? id : undefined} value={active?.item.key ?? ''}
-      onFocus={event => { open(items.some(item => item.key === chosen) ? chosen : items[0]?.key, event.currentTarget, 'picker'); }}
+      onFocus={event => {
+        const picker = event.currentTarget;
+        const { top, bottom } = visibleArea(picker);
+        const rect = picker.getBoundingClientRect();
+        if (rect.top < top || rect.bottom > bottom) picker.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        open(items.some(item => item.key === chosen) ? chosen : items[0]?.key, picker, 'picker');
+      }}
       onChange={event => {
         choose(event.target.value);
         if (event.target.value) open(event.target.value, event.currentTarget, 'picker');
