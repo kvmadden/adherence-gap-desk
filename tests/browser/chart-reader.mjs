@@ -403,3 +403,58 @@ for (const days of [30, 90]) {
     }
   });
 }
+
+test('plan invoice links reconcile Thomas’s same-tab work and independent sample fee lines', async () => {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  p.setDefaultTimeout(4000);
+  try {
+    const route = '#/plan?section=verification';
+    await p.goto(base);
+    const link = p.getByRole('link', { name: 'See the plan’s payment review' });
+    assert.equal(await link.getAttribute('href'), route);
+    await link.tap();
+    const title = p.getByRole('heading', { name: 'Pickup payment review', exact: true });
+    await title.waitFor();
+    const inspect = name => p.getByRole('link', { name: new RegExp('Inspect ' + name) });
+    const evidence = p.getByRole('region', { name: 'Evidence for this gap' });
+    await inspect('Thomas').tap();
+    await evidence.getByRole('heading', { name: 'Thomas Brannigan' }).waitFor();
+    assert.match(await evidence.innerText(), /no conversation logged in this tab/i);
+    await inspect('Avery').tap();
+    await evidence.getByRole('heading', { name: 'Avery Lane' }).waitFor();
+    assert.match(await evidence.innerText(), /DEMO-RPH-02/);
+    assert.match(await evidence.innerText(), /DEMO-CLM-41/);
+    assert.match(await evidence.innerText(), /Oct 4.*30 days/is);
+    assert.match(await evidence.innerText(), /repeat.*zero additional units/is);
+    const avery = evidence.getByRole('heading', { name: 'Avery Lane' });
+    await evidence.getByRole('button', { name: 'Back to invoice lines' }).tap();
+    assert(await inspect('Avery').evaluate(el => el === document.activeElement));
+    await inspect('Avery').tap();
+    assert(await avery.evaluate(el => el === document.activeElement && el.getBoundingClientRect().top >= document.querySelector('.top').getBoundingClientRect().bottom));
+    await inspect('Casey').tap();
+    await evidence.getByRole('heading', { name: 'Casey Reed' }).waitFor();
+    assert.match(await evidence.innerText(), /Confirmed fill · 0 fee units/);
+    assert.match(await evidence.innerText(), /attributable pickup entry is still missing/);
+    await inspect('Morgan').tap();
+    await evidence.getByRole('heading', { name: 'Morgan Vale' }).waitFor();
+    assert.match(await evidence.innerText(), /reversed before billing/i);
+    const rate = p.getByRole('textbox', { name: 'Illustrative fee per gap' });
+    assert.equal(await rate.inputValue(), '');
+    await rate.fill('24.25');
+    assert.match(await p.locator('.invoice-total').innerText(), /1 × \$24\.25 = \$24\.25/);
+    await p.reload();
+    assert.match(await evidence.innerText(), /Morgan Vale/);
+    await p.goto(base + '#/pharmacy?pickup=M-22666');
+    await p.getByRole('radio').last().check();
+    await p.getByRole('button', { name: 'Log pickup conversation' }).tap();
+    await p.getByRole('button', { name: 'Log request as sent' }).tap();
+    await link.tap();
+    assert.match(await evidence.innerText(), /Thomas Brannigan/);
+    assert.match(await evidence.innerText(), /DEMO-RPH-01/);
+    assert.match(await evidence.innerText(), /Dr. Joseph Salgado/);
+    assert.match(await evidence.innerText(), /No later fill/);
+    assert.equal(await evidence.getByRole('heading', { name: 'Pending' }).count(), 1);
+    await p.goBack();
+    await p.getByRole('region', { name: 'Pickup conversation logged' }).waitFor();
+  } finally { await p.close(); }
+});

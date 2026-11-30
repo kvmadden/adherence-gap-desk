@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChartTooltips } from './ui/ChartValues.jsx';
+import PaymentReview from './ui/PaymentReview.jsx';
 import Plan from './ui/Plan.jsx';
 import SaveList from './ui/SaveList.jsx';
 import Safety from './ui/Safety.jsx';
@@ -28,7 +29,8 @@ export default function App() {
   const { tab, params } = route;
   const pickup = featuredPickup(data?.pharmacy);
   const openPickup = tab === 'pharmacy' && pickup && params.get('pickup') === pickup.id;
-  const viewTitle = openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
+  const reviewing = tab === 'plan' && params.get('section') === 'verification';
+  const viewTitle = reviewing ? 'Pickup payment review' : openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
     : tab === 'pilot' || tab === 'proof' ? 'Call pilot' : TABS.find(item => item.key === tab)?.label;
   useEffect(() => {
     document.title = viewTitle ? `Stars Desk · ${viewTitle}` : 'Stars Desk';
@@ -60,7 +62,9 @@ export default function App() {
         </nav>
       </header>
       <main>
-        {tab === 'plan' && <Plan data={data} go={go} pickup={pickup} />}
+        {tab === 'plan' && (reviewing
+          ? <PaymentReview data={data} pickup={pickup} selectedId={params.get('gap')} />
+          : <Plan data={data} go={go} pickup={pickup} />)}
         {tab === 'list' && <SaveList data={data} params={params} go={go} />}
         {tab === 'safety' && <Safety data={data} params={params} />}
         {tab === 'formulary' && <Formulary data={data} params={params} />}
