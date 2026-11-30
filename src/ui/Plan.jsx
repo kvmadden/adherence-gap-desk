@@ -25,7 +25,7 @@ export const LANE_ROWS = [
 
 function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
   const W = 640;
-  const H = 300;
+  const H = 312;
   const top = 48;
   const base = 240;
   const lo = 77.5;
@@ -45,6 +45,7 @@ function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
     <svg className="a-cut" viewBox={`-8 0 ${W + 16} ${H}`} role="img" aria-label={description}>
       {m.cut.map((c, i) => (
         <g key={c} className="cutline" data-mark={`cut-${i}`}>
+          <rect x={x(c - 0.5) - 5} width="10" y={top - 8} height={base - top + 8} fill="transparent" />
           <line x1={x(c - 0.5)} x2={x(c - 0.5)} y1={top - 8} y2={base} />
           <text x={x(c - 0.5) + 5} y={top - 12} className="lablong">{i + 2} stars</text>
           <text x={x(c - 0.5) + 5} y={top - 12} className="labshort">{i + 2}★</text>
@@ -69,7 +70,7 @@ function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
       <g className="me" data-mark={extra ? "scenario" : "baseline"} style={{transform: `translateX(${px}px)`}}>
         <line x1={0} x2={0} y1={base} y2={top + 20} />
         <circle cx={0} cy={base} r="7" />
-        <text x={-8} y={base + 44} textAnchor="end">{extra ? "Scenario" : "This plan"}, <tspan className="num">{scenarioRate.toFixed(1)}%</tspan></text>
+        <text x={-8} y={base + 56} textAnchor="end">{extra ? "Scenario" : "This plan"}, <tspan className="num">{scenarioRate.toFixed(1)}%</tspan></text>
       </g>
     </svg>
     </ChartValues>

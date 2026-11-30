@@ -64,7 +64,7 @@ test('a mobile member sheet contains focus and dismisses its chart before return
   assert.equal(await row.evaluate(el => document.activeElement === el), true);
 });
 
-test('the shared header has one synthetic label and no plan or store metadata across routes', async () => {
+test('the shared header identifies the fictional plan and no plan or store metadata across routes', async () => {
   const data = await (await fetch(new URL('data/desk.json', base))).json();
   assert.equal(/(?:store|pharmacy)[\s#:-]*\d{2,}/i.test(JSON.stringify(data)), false, 'Numeric store label in public data');
   for (const route of ['plan', 'list', 'safety', 'formulary', 'pharmacy', 'pharmacy?section=pilot', 'pilot', 'proof']) {
@@ -73,6 +73,7 @@ test('the shared header has one synthetic label and no plan or store metadata ac
     await header.waitFor();
     assert.deepEqual(await header.locator(':scope > *').evaluateAll(els => els.map(el => el.tagName)), ['A', 'NAV']);
     assert.equal(await header.locator('.brandsub').isVisible(), true);
+    assert.equal(await header.locator('.brandsub').innerText(), 'Fictional plan');
     assert.doesNotMatch(await header.innerText(), /as of|Harbor Senior|Sunrise|2026/);
   }
 });
@@ -107,4 +108,16 @@ test('coverage names give drug and days, and each fax describes each category on
   assert.deepEqual(labels.map(s => Number(s.split(' ')[0])).sort(), [1, 2, 3]);
   assert(labels.some(s => s.includes('Opioid and benzodiazepine overlap')));
   assert.equal(await fax.getAttribute('aria-describedby'), await fax.locator('.safety-issues').getAttribute('id'));
+});
+
+test('the enlarged scenario label clears all axis ticks', async () => {
+  await page.setViewportSize({ width: 720, height: 450 });
+  await page.goto(base + '#/plan');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await page.getByRole('button', { name: 'Reach the next cut' }).click();
+  const clear = await page.locator('.a-cut').evaluate(svg => {
+    const label = svg.querySelector('.me text').getBoundingClientRect();
+    return [...svg.querySelectorAll('.tickl')].every(t => t.getBoundingClientRect().bottom <= label.top);
+  });
+  assert(clear);
 });

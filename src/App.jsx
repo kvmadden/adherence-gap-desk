@@ -43,7 +43,7 @@ export default function App() {
         <a className="brand" href="#/plan" aria-label="Stars Desk home">
           <img src={`${import.meta.env.BASE_URL}star.svg`} alt="" width="28" height="28" />
           <span>Stars Desk</span>
-          <span className="brandsub">synthetic data</span>
+          <span className="brandsub">Fictional plan</span>
         </a>
         <nav className="tabs" aria-label="Sections">
           {TABS.map((t) => (

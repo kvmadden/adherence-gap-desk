@@ -89,6 +89,7 @@ export function ChartValues({ label, items, children }) {
   const id = useId();
   const owner = useRef(null);
   const api = useContext(Inspector);
+  const lastPointer = useRef(null);
   const [chosen, choose] = useState('');
   const active = api?.tip?.id === id ? api.tip : null;
   function open(key, anchor, mode) {
@@ -98,9 +99,13 @@ export function ChartValues({ label, items, children }) {
   const dismiss = api?.dismiss;
   useEffect(() => () => dismiss?.(id), [id, dismiss]);
   return <div className="chart-values" ref={owner}>
-    <div className="chart-marks" onPointerOver={event => {
+    <div className="chart-marks" onPointerMove={event => {
+      if (event.pointerType === 'touch') return;
+      const last = lastPointer.current;
+      if (last && last.x === event.clientX && last.y === event.clientY) return;
+      lastPointer.current = { x: event.clientX, y: event.clientY };
       const mark = event.target.closest('[data-mark]');
-      if (mark && event.pointerType !== 'touch' && active?.mode !== 'pinned') open(mark.dataset.mark, mark, 'hover');
+      if (mark && active?.anchor !== mark && active?.mode !== 'pinned') open(mark.dataset.mark, mark, 'hover');
     }} onPointerLeave={api?.leave} onClick={event => {
       const mark = event.target.closest('[data-mark]');
       if (!mark) return;

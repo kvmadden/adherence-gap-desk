@@ -23,6 +23,8 @@ const LABEL = { D11: 'Diabetes, no statin (SUPD)', D12: 'Opioid with benzo (COB)
 const SHORT_ISSUE = { D11: 'Diabetes with no statin', D12: 'Opioid and benzodiazepine overlap', D13: 'Two anticholinergics' };
 const TONE = { D11: 'gold', D12: 'brick', D13: 'slate' };
 
+const patientCount = items => new Set(items.map(item => item.member)).size;
+
 export default function Safety({ data }) {
   const [i, setI] = useState(0);
   const [queued, setQueued] = useState({});
@@ -37,12 +39,13 @@ export default function Safety({ data }) {
     for (const f of data.faxes) for (const it of f.items) t[it.measure]++;
     return t;
   }, [data]);
-  const members = Object.values(totals).reduce((a, b) => a + b, 0);
+  const findings = Object.values(totals).reduce((a, b) => a + b, 0);
+  const members = patientCount(faxes.flatMap(f => f.items));
   return (
     <div className="page safety">
       <section className="hero small">
         <h1>
-          The top {data.faxes.length} prescribers have <span className="hl">{members} patients</span> to raise.
+          The top {data.faxes.length} prescribers have {findings} findings for <span className="hl">{members} {members === 1 ? 'patient' : 'patients'}</span>.
         </h1>
         <p className="lede">One fax per prescriber, with the patient, the issue and one ask. Most serious first.</p>
         <div className="chips">
@@ -53,24 +56,28 @@ export default function Safety({ data }) {
       </section>
       <div className="split">
         <ol className="rows">
-          {faxes.map((f, k) => (
-            <li key={f.prescriber.id}>
-              <button className={k === i ? 'row on' : 'row'} aria-label={`Open safety fax for ${f.prescriber.name}, ${f.items.length} ${f.items.length === 1 ? 'patient' : 'patients'}${queued[f.prescriber.id] ? ', queued' : ''}`} aria-describedby={`issues-${f.prescriber.id}`} onClick={() => setI(k)}>
-                <span className="who">
-                  <strong>{f.prescriber.name}</strong>
-                  <span className="sub">{f.prescriber.practice}</span>
-                  <span className="safety-issues" id={`issues-${f.prescriber.id}`}>{data.safetyMeasures.map(m => {
-                    const count = f.items.filter(item => item.measure === m.id).length;
-                    return count > 0 && <span key={m.id}><i aria-hidden="true" className={`sdot ${TONE[m.id]}`} />{count} {SHORT_ISSUE[m.id]}</span>;
-                  })}</span>
-                </span>
-                <span className="when">
-                  <span className="mono">{f.items.length}</span>
-                  <span className="sub">{queued[f.prescriber.id] ? 'queued' : 'patients'}</span>
-                </span>
-              </button>
-            </li>
-          ))}
+          {faxes.map((f, k) => {
+            const patients = patientCount(f.items);
+            const unit = patients === 1 ? 'patient' : 'patients';
+            return (
+              <li key={f.prescriber.id}>
+                <button className={k === i ? 'row on' : 'row'} aria-label={`Open safety fax for ${f.prescriber.name}, ${patients} ${unit}${queued[f.prescriber.id] ? ', queued' : ''}`} aria-describedby={`issues-${f.prescriber.id}`} onClick={() => setI(k)}>
+                  <span className="who">
+                    <strong>{f.prescriber.name}</strong>
+                    <span className="sub">{f.prescriber.practice}</span>
+                    <span className="safety-issues" id={`issues-${f.prescriber.id}`}>{data.safetyMeasures.map(m => {
+                      const count = f.items.filter(item => item.measure === m.id).length;
+                      return count > 0 && <span key={m.id}><i aria-hidden="true" className={`sdot ${TONE[m.id]}`} />{count} {SHORT_ISSUE[m.id]}</span>;
+                    })}</span>
+                  </span>
+                  <span className="when">
+                    <span className="mono">{patients}</span>
+                    <span className="sub">{queued[f.prescriber.id] ? 'queued' : unit}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ol>
         <section className="detail faxwrap">
           {fax && (
@@ -86,7 +93,7 @@ export default function Safety({ data }) {
                 <dl>
                   <dt>To</dt><dd>{fax.prescriber.name}, {fax.prescriber.practice}</dd>
                   <dt>From</dt><dd>Clinical pharmacy team, {data.plan.name} (synthetic)</dd>
-                  <dt>Re</dt><dd>{fax.items.length} of your patients, medication safety review</dd>
+                  <dt>Re</dt><dd>{patientCount(fax.items)} of your patients, medication safety review</dd>
                 </dl>
                 <p>We reviewed pharmacy claims for your patients in our plan. Each item below is a suggestion for your judgment. Please reply on this sheet or call us.</p>
                 <ol className="faxitems">
