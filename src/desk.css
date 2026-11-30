@@ -21,8 +21,7 @@ html:root {
   --radius: 4px;
 }
 html:root body { background: #fff; }
-.app { --page-width: 1280px; }
-.app:has(.a-page, .store) { --page-width: 1320px; }
+.app { --page-width: 1320px; }
 html:root .top { background: #fff; color: var(--ink); border-bottom: 1px solid var(--ink); padding: 8px max(32px, calc((100% - var(--page-width)) / 2 + 32px)); }
 html:root .brand { color: var(--ink); font-family: var(--serif); font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
 html:root .brandsub { color: var(--muted); }
