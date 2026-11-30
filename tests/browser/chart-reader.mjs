@@ -426,6 +426,10 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     assert.match(await evidence.innerText(), /DEMO-CLM-41/);
     assert.match(await evidence.innerText(), /Oct 4.*30 days/is);
     assert.match(await evidence.innerText(), /repeat.*zero additional units/is);
+    // The outcome marker describes the matched fill independently of the fee decision.
+    const marker = name => p.getByRole('row').filter({ has: inspect(name) }).locator('.outcome-mark').getAttribute('class');
+    assert.equal(await marker('Avery'), await marker('Casey'));
+    assert.notEqual(await marker('Avery'), await marker('Morgan'));
     const avery = evidence.getByRole('heading', { name: 'Avery Lane' });
     await evidence.getByRole('button', { name: 'Back to invoice lines' }).tap();
     assert(await inspect('Avery').evaluate(el => el === document.activeElement));

@@ -23,7 +23,7 @@ function Evidence({ line, pickup, history, plan, titleRef, backToLines }) {
     </header>
     <dl className="gap-terms">
       <dt>Member</dt><dd>{gap.memberId} · {gap.enrolled ? 'Enrolled in sample pilot' : 'Enrollment unconfirmed'}</dd>
-      <dt>Agreed refill window</dt><dd>{dayLabel(gap.day)} to {dayLabel(end)} · at least {exampleTerms.minDaysSupply} days supplied</dd>
+      <dt>{isThomas ? 'Illustrative refill window' : 'Agreed refill window'}</dt><dd>{dayLabel(gap.day)} to {dayLabel(end)} · at least {exampleTerms.minDaysSupply} days supplied</dd>
     </dl>
     <ol className="source-trace">
       <li>
@@ -118,7 +118,7 @@ export default function PaymentReview({ data, pickup, selectedId }) {
                 if (selectedId === line.gap.id) showEvidence();
                 else clicked.current = true;
               }}>{line.gap.name}</a></th>
-            <td>{line.signed ? 'Signed' : 'Missing'}</td><td><span className={'outcome-mark ' + (line.units ? 'payable' : '')} aria-hidden="true" />{line.outcome}</td><td className="fee-units">{line.units}<small>{line.status}</small></td>
+            <td>{line.signed ? 'Signed' : 'Missing'}</td><td><span className={'outcome-mark ' + (line.outcome === 'Confirmed fill' ? 'confirmed' : '')} aria-hidden="true" />{line.outcome}</td><td className="fee-units">{line.units}<small>{line.status}</small></td>
           </tr>)}</tbody>
           <tfoot><tr><th colSpan="3" scope="row">Billable pickup gaps</th><td className="fee-units">{units}</td></tr></tfoot>
         </table>

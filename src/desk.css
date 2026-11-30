@@ -390,7 +390,7 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .fee-ledger thead th:last-child { text-align: right; }
 .fee-ledger tfoot { border-top: 2px solid var(--ink); }
 .outcome-mark { display: inline-block; width: 8px; height: 8px; border: 1px solid currentColor; margin-right: 8px; border-radius: 50%; }
-.outcome-mark.payable { background: var(--teal); border-color: var(--teal); }
+.outcome-mark.confirmed { background: var(--teal); border-color: var(--teal); }
 .invoice-total { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; padding: 16px; background: var(--ink); color: var(--surface); }
 .invoice-total label, .invoice-total small { display: block; font-size: .875rem; }
 .rate-input { display: flex; min-height: 44px; margin-top: 4px; gap: 8px; padding: 4px 8px; align-items: center; background: var(--surface); color: var(--ink); }
