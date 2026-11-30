@@ -369,3 +369,59 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .handoff-facts dd { margin: 0; }
 .pickup-followup { border-left: 3px solid var(--teal); padding-left: 12px; }
 .pickup-contact, .pickup-evidence { margin: 16px 0; }
+
+.review-intro { max-width: 52rem; margin-bottom: 32px; }
+.review-intro h1 { font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.05; }
+.review-intro > p:last-child { max-width: 65ch; font-size: 1.125rem; margin: 0; }
+.review-spread { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.ledger-title, .review-evidence h2 { font: 600 1.75rem/1.15 var(--serif); margin: 0 0 8px; }
+.review-help, .review-note, .source-trace small { color: var(--muted); }
+.review-help { margin: 0 0 16px; }
+.fee-ledger { width: 100%; text-align: left; border-collapse: collapse; }
+.fee-ledger thead { border-bottom: 2px solid var(--ink); }
+.fee-ledger th, .fee-ledger td { padding: 12px 8px; }
+.fee-ledger thead th { font-size: .875rem; line-height: 1.25; }
+.fee-ledger tbody tr { border-bottom: 1px solid var(--line); }
+.fee-ledger tbody th { padding: 0; }
+.fee-ledger tbody th a { display: flex; align-items: center; min-height: 56px; padding: 8px; color: var(--ink); text-underline-offset: 3px; }
+.fee-ledger .is-selected { background: var(--teal-soft); box-shadow: inset 3px 0 0 var(--teal); }
+.fee-units { font: 600 1.25rem/1.2 'IBM Plex Mono', monospace; text-align: right; }
+.fee-units small { display: block; font: 400 .8125rem/1.4 'IBM Plex Sans', sans-serif; }
+.fee-ledger thead th:last-child { text-align: right; }
+.fee-ledger tfoot { border-top: 2px solid var(--ink); }
+.outcome-mark { display: inline-block; width: 8px; height: 8px; border: 1px solid currentColor; margin-right: 8px; border-radius: 50%; }
+.outcome-mark.confirmed { background: var(--teal); border-color: var(--teal); }
+.invoice-total { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; padding: 16px; background: var(--ink); color: var(--surface); }
+.invoice-total label, .invoice-total small { display: block; font-size: .875rem; }
+.rate-input { display: flex; min-height: 44px; margin-top: 4px; gap: 8px; padding: 4px 8px; align-items: center; background: var(--surface); color: var(--ink); }
+.rate-input input { width: 7rem; font: inherit; color: inherit; border: 0; min-height: 36px; }
+.invoice-total p { margin: 0; }
+.invoice-total strong { display: block; font-size: 1.2rem; }
+.review-note { font-size: .9375rem; }
+.review-intro h1:focus, .review-evidence h2:focus { outline: none; }
+.review-evidence h2 { scroll-margin-top: 8rem; }
+.back-to-lines { min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: var(--ink); text-decoration: underline; }
+.review-evidence { border-top: 4px solid var(--teal); padding-top: 12px; }
+.review-caption { margin: 0 0 8px; color: var(--teal); font-weight: 600; font-size: .875rem; }
+.review-evidence header > p:last-child { margin: 0; }
+.gap-terms { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 16px 0; font-size: .9375rem; }
+.gap-terms dt { color: var(--muted); }
+.gap-terms dd { margin: 0; }
+.source-trace { list-style: none; margin: 24px 0; padding: 0 0 0 8px; }
+.source-trace li { position: relative; border-left: 1px solid var(--line); padding: 0 0 20px 20px; }
+.source-trace li:last-child { border-color: transparent; padding-bottom: 0; }
+.source-trace li:before { content: ''; position: absolute; left: -5px; top: 7px; width: 8px; height: 8px; background: var(--teal); border-radius: 50%; }
+.source-trace h3 { font-size: 1rem; margin: 0 0 4px; }
+.source-trace p { margin: 4px 0 8px; }
+.source-quote { font: 500 1.125rem/1.4 var(--serif); }
+.source-trace a, .review-limits a { min-height: 44px; display: inline-flex; align-items: center; color: var(--ink); }
+.review-limits { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 24px; }
+.review-limits p { max-width: 76ch; margin: 8px 0; }
+@media (max-width: 860px) {
+  .review-spread { grid-template-columns: 1fr; gap: 24px; }
+  .review-intro { margin-bottom: 24px; }
+  .fee-ledger th, .fee-ledger td { padding: 8px 4px; }
+  .outcome-mark { display: none; }
+  .fee-ledger td { font-size: .9375rem; }
+  .review-intro > p:last-child { font-size: 1rem; }
+}

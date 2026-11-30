@@ -1,22 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { pickupEntryKey, readEntry, entryTime } from './pickup-entry.js';
 import { dayLabel, firstName } from './format.js';
 
 const PHARMACIST = { by: 'Pickup pharmacist', staffId: 'DEMO-RPH-01' };
 const choices = [[30, '“I’d like to keep 30 days.”'], [90, '“Could you ask for 90 days?”']];
-const entryTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-
-function readEntry(key) {
-  try {
-    const entry = JSON.parse(sessionStorage.getItem(key));
-    if (entry && [30, 90].includes(entry.conversation?.days) &&
-        Number.isFinite(Date.parse(entry.conversation.at)) &&
-        (!entry.fax || (entry.conversation.days === 90 && Number.isFinite(Date.parse(entry.fax.at))))) return entry;
-  } catch {
-    // Storage can be unavailable. Only a successful write is shown as a saved entry.
-  }
-  return null;
-}
-
 function EnteredBy({ event }) {
   return <small className="entry-credit">
     {event.by} · {event.staffId || 'Staff ID unrecorded'}<br />
@@ -63,7 +50,7 @@ function Receipt({ entry, claimsThrough, heading, contactHeading, logFax, prescr
 }
 
 export default function PickupDocumentation({ row, history, plan }) {
-  const key = `stars:pickup:v1:${plan.year}:${row.next}:${row.id}:${row.drug}`;
+  const key = pickupEntryKey(plan, row);
   const [entry, setEntry] = useState(() => readEntry(key));
   const [supply, setSupply] = useState(null);
   const [tripsReported, setTripsReported] = useState(false);

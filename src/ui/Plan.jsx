@@ -1,3 +1,4 @@
+import PaymentReviewLink from './PaymentReviewLink.jsx';
 // The plan view: the measure closest to its next star, drawn against every real plan in CMS's 2027 ratings.
 import React, { useState } from 'react';
 import { starFor } from '../engine/measures.js';
@@ -97,7 +98,7 @@ export default function Plan({ data, go, pickup }) {
             scenarioStars > h.star ? `${h.short} adherence reaches ${scenarioStars} stars in this scenario` :
             `${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} would put ${h.short.toLowerCase()} adherence at ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
           {h && <p className="a-stand">Eligible members count when refills cover at least 80% of their treatment days by December 31.</p>}
-          {pickup && <div className="a-actions pickup-entry"><PickupLink className="a-primary" row={pickup} /></div>}
+          {pickup && <div className="a-actions pickup-entry"><PickupLink className="a-primary" row={pickup} /><PaymentReviewLink /></div>}
           {h && <p className="a-why">Refill measures count triple for most Medicare Advantage drug contracts and can affect bonus eligibility. In a pilot, the plan would pay pharmacies when later claims confirm a refill gap closed and compare year-end adherence with usual outreach.</p>}
           {h && <div className="measure-controls">
             <label htmlFor="plan-measure">Adherence measure</label>

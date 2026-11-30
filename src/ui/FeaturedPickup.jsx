@@ -1,3 +1,4 @@
+import PaymentReviewLink from './PaymentReviewLink.jsx';
 import React, { useEffect, useRef } from 'react';
 import PickupDocumentation from './PickupDocumentation.jsx';
 import { dayLabel, firstName } from './format.js';
@@ -42,7 +43,7 @@ export function PickupEncounter({ row, member, store, plan }) {
           <p>The plan would pay the pharmacy only when later claims show the agreed refill gap closed. It would check the fill date and days supplied.</p>
           <p>The pilot would compare pickup help with usual outreach and count how many members in each group have refills covering at least 80% of their treatment days by December 31.</p>
           <p>Annual refill measures count triple for most Medicare Advantage drug contracts. The overall rating determines bonus eligibility. A single refill earns no quality bonus.</p>
-          <a href="#/pharmacy?section=pilot">Read the pickup pilot terms</a>
+          <div className="a-actions"><PaymentReviewLink gapId={row.id} /><a href="#/pharmacy?section=pilot">Read the pickup pilot terms</a></div>
         </section>
       </div>
       <details className="pickup-record">

@@ -1,3 +1,4 @@
+import PaymentReviewLink from './PaymentReviewLink.jsx';
 // The store view: one store's next 30 days of gap members at the counter, and how the whole synthetic plan
 // next meets a pharmacy. Synthetic data only.
 import React, { useEffect, useState } from 'react';
@@ -194,6 +195,7 @@ export default function Pharmacy({ data, section, pickup }) {
         <p className="lede">The pilot would tie each dated pickup entry to the pharmacist’s staff sign-in and the member’s flagged refill. The entry documents the conversation even when the member keeps 30 days. The pharmacy records any prescriber contact separately. A claim can substantiate a later fill. Only the pickup entry documents the service.</p>
         <p className="lede">Before the pilot, agree on the fill window and days of supply needed for each eligible gap. The plan reviewer would match the same enrolled member, medicine and measure to a settled fill in that window. Exclude reversed claims and check the days supplied. Keep the gap pending while evidence is missing. If no fill qualifies when the window closes, record it as unmatched.</p>
         <p className="lede">Count a qualifying fill once per agreed gap. Link its claim identifier to that gap so repeat contacts, duplicate claims or a resubmitted file cannot earn another fee. Reconcile later reversals. Earlier days without supply stay in the annual adherence calculation.</p>
+        <div className="a-actions"><PaymentReviewLink /></div>
         <h3>February readout</h3>
         <p className="lede">Once December claims settle, compare the share reaching 80% coverage in each group. Count everyone as assigned, including missed pickups. If pickup help beats usual outreach, calculate the extra cost per additional member reaching 80%, including pharmacy fees. Review pharmacist minutes and pickup waits in both groups before expanding.</p>
       </section>
