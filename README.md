@@ -2,7 +2,7 @@
 
 Live: [stars.kvmadden.com](https://stars.kvmadden.com). The pharmacy view is at [stars.kvmadden.com/#/pharmacy](https://stars.kvmadden.com/#/pharmacy).
 
-A Part D Stars pharmacist's desk. It answers one question for a Medicare Advantage clinical pharmacy team on October 1: which members move the plan's star ratings, and what should we do about each one?
+A Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
 
 The margin is thin. In CMS's 2027 ratings, 385 of 567 Medicare Advantage drug contracts had a rounded public score one percentage point below the next cut point on at least one adherence measure, and those three measures count triple ([CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data)).
 
@@ -18,7 +18,7 @@ The members and claims are a synthetic plan of 6,000 members. No real member or 
 - **Call list.** For each member it shows days covered so far, how many more days they can miss and still reach 80%, the last day to refill, a likely barrier read from the claims and the fix to offer (a 90-day supply with auto-refill, one pharmacy with synced dates, a lower-cost option and an Extra Help check, or a clinical call about side effects). One call covers every adherence drug the member takes. It picks members a call can still help, then orders them by who has the least time to spare.
 - **Judgment lanes.** Members who cannot reach 80% this year, new starts with one fill (a second fill adds them to the measure, so clinical need decides), and members whose claims show a therapy change (ask the prescriber, do not push a refill).
 - **Safety faxes.** Statin use in diabetes, opioids with benzodiazepines and two anticholinergics, grouped into one fax per prescriber with a specific ask and references.
-- **Pharmacy.** How a pharmacy would sell gap closure to any plan. It picks the store that fills for the most members with an open gap, then shows who that store can reach (a refill due there in the next 30 days brings them to the counter, an overdue or 90-day member gets a call from the store, everyone else fills elsewhere), the next 7 days of pickups with the counter action for each gap, and what the plan pays for: closures its own claims confirm by the CMS rules, not calls or attempts.
+- **Pharmacy.** The calendar shows refills due and questions to raise if the member comes in. On October 2, the glimepiride pickup has two separate prompts. Ask which refill length the member prefers. Ask whether they want a prescriber review for a statin. The proposed pilot would check later claims for days covered and, separately, for a statin fill.
 - **January changes.** Members hit by the plan's 2027 formulary changes, who has no room for a gap, a pharmacist switch note for the prescriber and a member letter held to a sixth grade reading level.
 
 ![Call list with one member's coverage, days to spare, barrier and fix](docs/img/call-list.png)

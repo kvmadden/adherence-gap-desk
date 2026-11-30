@@ -14,7 +14,7 @@ export const ADHERENCE = {
   D08: {
     id: 'D08',
     short: 'Diabetes',
-    label: 'Taking diabetes medication',
+    label: 'Diabetes medication refill coverage',
     weight: 3,
     higherIsBetter: true,
     cut: [86, 89, 91, 93], // percent needed for 2, 3, 4, 5 stars
@@ -28,7 +28,7 @@ export const ADHERENCE = {
   D09: {
     id: 'D09',
     short: 'Blood pressure',
-    label: 'Taking blood pressure medication (RAS antagonists)',
+    label: 'Blood pressure medication refill coverage (RAS antagonists)',
     weight: 3,
     higherIsBetter: true,
     cut: [84, 88, 90, 93],
@@ -42,7 +42,7 @@ export const ADHERENCE = {
   D10: {
     id: 'D10',
     short: 'Cholesterol',
-    label: 'Taking cholesterol medication (statins)',
+    label: 'Cholesterol medication refill coverage (statins)',
     weight: 3,
     higherIsBetter: true,
     cut: [84, 88, 90, 93],

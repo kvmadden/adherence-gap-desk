@@ -209,3 +209,27 @@ test('no recent fill squares match their hollow key and mail-order squares stay 
     }
   }
 });
+
+test('both plan entries lead to the pickup questions and their separate claims checks', async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ['', '#/plan']) {
+    await page.goto(base + route);
+    const opening = page.locator('.a-open.plan');
+    assert.match(await opening.getByRole('heading', { level: 1 }).innerText(), /13 more members.*diabetes adherence.*4 stars/i);
+    assert.match(await opening.locator('.a-stand').innerText(), /eligible members.*refills cover at least 80%.*December 31/);
+    await opening.getByRole('link', { name: 'the next pickup' }).click();
+    await page.locator('#pharmacy-overview-title').waitFor();
+  }
+  await page.goto(base + '#/pharmacy');
+  await page.getByRole('button', { name: /^Oct 2:/ }).tap();
+  const pickup = page.locator('.a-pickups tr').filter({ hasText: 'Picking up glimepiride' }).first();
+  const prompts = pickup.locator('td p');
+  assert.match(await prompts.nth(0).innerText(), /Diabetes adherence.*30 or 90 days.*if wanted/s);
+  assert.match(await prompts.nth(1).innerText(), /Statin use in diabetes.*member wants their prescriber to review/s);
+  await page.locator('.a-actions').getByRole('link', { name: 'Pharmacy encounter pilot' }).tap();
+  const pilot = page.locator('.a-deal');
+  await pilot.getByRole('heading', { name: 'Proposed payment terms' }).waitFor();
+  assert.match(await pilot.innerText(), /would pay for a gap closure only after later claims confirm it/);
+  assert.match(await pilot.innerText(), /next fill date and days supplied/);
+  assert.match(await pilot.innerText(), /separately for a statin fill/);
+});

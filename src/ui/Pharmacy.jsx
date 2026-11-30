@@ -18,14 +18,14 @@ export const AT_COUNTER = {
   D08: 'The call list fix, offered at pickup: 90 days, synced refills or a cost check',
   D09: 'The call list fix, offered at pickup',
   D10: 'The call list fix, offered at pickup',
-  D11: 'Ask about a statin, then a prescriber request',
+  D11: 'Offer a prescriber review of statin use',
   D12: 'Safety fax to the prescriber. Naloxone offer at pickup',
   D13: 'Safety fax to the prescriber with a non-anticholinergic option',
 };
-export const PAYS = [
-  { title: 'The plan sends', lines: ['A weekly file of its members with an open gap', 'Measure, days to spare and last fill, by the CMS rules', 'Any member it wants handled by its own team instead'] },
-  { title: 'The store does', lines: ['Flags the member in the pickup workflow before they arrive', 'The counter action for each gap, in one conversation', 'Prescriber requests for anything that needs a new prescription', 'Logs what it offered and what the member said'] },
-  { title: 'The plan pays for', lines: ['Closures its own claims confirm, using the CMS rules', 'For adherence, fills cover at least 80% of eligible days by December 31', 'Statin in diabetes: a statin fill in the measurement year', 'Not for calls, attempts or flags on their own'] },
+const PILOT_STEPS = [
+  { title: 'Before pickup', lines: ['The plan would send a weekly list with the measure, last fill and days to spare.', 'It would identify members its own team will contact.'] },
+  { title: 'At the counter', lines: ['Ask what the member prefers and record their answer.', 'Contact the prescriber if the member wants an option that needs a new prescription.'] },
+  { title: 'Proposed payment terms', lines: ['The plan would pay for a gap closure only after later claims confirm it.', 'For adherence, check the next fill date and days supplied. Did fills cover at least 80% of treatment days by December 31?', 'For statin use in diabetes, check separately for a statin fill during the measurement year.'] },
 ];
 
 const COLS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -129,15 +129,15 @@ export default function Pharmacy({ data, section }) {
       <section className="a-open f-open" id={PHARMACY} tabIndex={-1} aria-labelledby="pharmacy-overview-title">
         <div className="a-copy">
           <p className="a-kicker">{ph.store}</p>
-          <h1 id="pharmacy-overview-title">{ph.reach.counter} gap members have a refill due at this store in the next 30 days</h1>
-          <p className="a-stand">Each one can be flagged before they arrive, so the gap gets raised at pickup.</p>
-          <p className="a-why">Members come to the pharmacy on their own, at pickup, the drive-thru, a delivery, a call or the app, whatever plan they are in. The store gets paid only for closures the plan's own claims confirm.</p>
+          <h1 id="pharmacy-overview-title">{ph.reach.counter} members have a refill due here in the next 30 days</h1>
+          <p className="a-stand">Each has a refill or safety issue to review. At pickup, a pharmacist can ask whether the member prefers a 30- or 90-day supply.</p>
+          <p className="a-why">For adherence, the plan would check the next refill claim and whether fills covered at least 80% of treatment days by year end. Whether a pickup conversation helps is untested.</p>
           <div className="a-actions"><PharmacyPilotLink /></div>
         </div>
         <figure className="a-fig f-cal">
           <figcaption>
             <strong>Refills due from members with an open gap in the 30 days starting {dayLabel(asOf)}</strong>
-            <span>Darker days have more due. Pick a day this week to see who is coming in.</span>
+            <span>Darker days have more refills due. Pick a day this week to see what to ask at pickup.</span>
             {picked && <span className="pickup-cue" role="status">{dayLabel(day)} pickups start with {picked.rows[0].drug}.</span>}
           </figcaption>
           <Calendar month={ph.month || []} week={ph.week} day={day} setDay={setDay} asOf={asOf} />
@@ -182,7 +182,7 @@ export default function Pharmacy({ data, section }) {
         <h2 id={PHARMACY_PILOT} tabIndex={-1}>Pharmacy encounter pilot</h2>
         <p className="lede">In October, randomly assign members with an open adherence gap and a refill due at this store to two groups. Both receive the plan's usual outreach. Only the second group gets a pickup flag so the pharmacist can offer help at the counter.</p>
         <div className="a-cols">
-          {PAYS.map((c) => (
+          {PILOT_STEPS.map((c) => (
             <div key={c.title}>
               <h3>{c.title}</h3>
               <ul>{c.lines.map((l) => <li key={l}>{l}</li>)}</ul>
