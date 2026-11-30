@@ -332,3 +332,74 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   await page.locator('#pharmacy-overview-title').waitFor();
   assert.equal(await heading.count(), 0);
 });
+
+for (const days of [30, 90]) {
+  test(`the ${days}-day choice produces one attested pickup log with an open follow-up`, async () => {
+    const visit = await browser.newPage({ viewport: { width: days === 90 ? 390 : 1440, height: 900 } });
+    visit.setDefaultTimeout(4000);
+    try {
+      const url = base + '#/pharmacy?pickup=M-22666';
+      await visit.goto(url);
+      const options = visit.getByRole('radio');
+      const log = visit.getByRole('button', { name: 'Log pickup conversation' });
+      const sent = visit.getByRole('button', { name: 'Log request as sent' });
+      const receipt = visit.getByRole('region', { name: 'Pickup conversation logged' });
+      assert.equal(await log.count(), 0);
+      await options.nth(days === 30 ? 0 : 1).check();
+      await log.waitFor();
+      assert.equal(await sent.count(), 0);
+      await visit.reload();
+      await options.first().waitFor();
+      assert.equal(await receipt.count(), 0, 'Selecting an answer cannot log a service');
+      await options.nth(days === 30 ? 0 : 1).check();
+      if (days === 30) await visit.getByRole('checkbox', { name: /monthly trips/i }).check();
+      await log.focus();
+      await log.press('Enter');
+      await receipt.waitFor();
+      assert.equal(await log.count(), 0);
+      assert.match(await receipt.innerText(), /M-22666/);
+      assert.match(await receipt.innerText(), /discussed.*30.*90.*glimepiride/i);
+      assert.match(await receipt.innerText(), /Fictional visit on Oct 2, 2026/);
+      assert.match(await receipt.locator('.entry-credit').first().innerText(), /Pickup pharmacist.*DEMO-RPH-01.*Entered/is);
+      const savedAt = await receipt.locator('time').first().getAttribute('datetime');
+      assert(Number.isFinite(Date.parse(savedAt)));
+      assert.match(await receipt.innerText(), days === 30 ? /Thomas said monthly trips were hard/i : /Barrier.*Not stated/is);
+      assert.match(await receipt.innerText(), /end of this shift/);
+      assert.match(await receipt.innerText(), /no matching later fill/i);
+      if (days === 90) {
+        assert.match(await receipt.innerText(), /no prescriber contact logged/i);
+        await sent.focus();
+        await sent.press('Enter');
+        assert.equal(await sent.count(), 0);
+        assert.match(await receipt.innerText(), /fax.*Dr. Joseph Salgado.*90-day glimepiride/is);
+        assert.match(await receipt.innerText(), /next.shift pharmacist.*start of the next shift/i);
+      } else {
+        assert.equal(await sent.count(), 0);
+        assert.match(await receipt.innerText(), /dispensing record/);
+      }
+      const saved = await receipt.innerText();
+      await visit.getByRole('link', { name: 'Full pickup schedule' }).click();
+      await visit.locator('#pharmacy-overview-title').waitFor();
+      await visit.goBack();
+      await receipt.waitFor();
+      assert.equal(await receipt.innerText(), saved);
+      await visit.reload();
+      await receipt.waitFor();
+      assert.equal(await receipt.innerText(), saved);
+      const credits = receipt.locator('.entry-credit').filter({ has: visit.locator('time') });
+      assert.equal(await credits.count(), days === 30 ? 1 : 2);
+      for (const credit of await credits.all()) assert.match(await credit.innerText(), /DEMO-RPH-01/);
+      assert.equal(await visit.getByRole('radio').count(), 0);
+      const history = visit.locator('.pickup-record');
+      await history.locator('summary').click();
+      assert.match(await history.innerText(), /209 covered days/);
+      await visit.getByRole('link', { name: 'Read the pickup pilot terms' }).click();
+      const pilot = visit.locator('.a-deal');
+      assert.match(await pilot.innerText(), /same enrolled member.*medicine.*measure/is);
+      assert.match(await pilot.innerText(), /settled.*reversed/is);
+      assert.match(await pilot.innerText(), /once per agreed gap/i);
+    } finally {
+      await visit.close();
+    }
+  });
+}

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import PickupDocumentation from './PickupDocumentation.jsx';
 import { dayLabel, firstName } from './format.js';
 
 const FEATURED_MEMBER = 'M-22666';
@@ -16,9 +17,8 @@ export function PickupLink({ row, className }) {
   return <a className={className} href={PICKUP_HREF}>Open {firstName(row.name)}’s pickup</a>;
 }
 
-export function PickupEncounter({ row, member, store }) {
+export function PickupEncounter({ row, member, store, plan }) {
   const heading = useRef(null);
-  const [supply, setSupply] = useState(null);
   const name = firstName(row.name);
   const history = member?.measures.find(m => m.drug === row.drug);
   const lastFill = history?.fills.at(-1);
@@ -36,22 +36,7 @@ export function PickupEncounter({ row, member, store }) {
         <p className="a-stand">{name} is due for {row.drug} today.{earlierGap && ' Earlier fills left days without supply.'}</p>
       </header>
       <div className="pickup-columns">
-        <section className="pickup-question">
-          <h2>“How are monthly trips working for you?”</h2>
-          <fieldset>
-            <legend>Try either answer from {name}.</legend>
-            {[[30, '“I’d like to keep 30 days.”'], [90, '“Could you ask for 90 days?”']].map(([days, answer]) => (
-              <label key={days}>
-                <input type="radio" name="supply" checked={supply === days} onChange={() => setSupply(days)} />
-                {answer}
-              </label>
-            ))}
-          </fieldset>
-          <div className="pickup-response" role="status">
-            {supply === 30 && <p>Keep his 30-day refill schedule. Offer auto-refill only if he wants it.</p>}
-            {supply === 90 && <p>Offer to request a 90-day prescription from his prescriber. Keep the current schedule unless the prescriber authorizes a change. Ask separately about auto-refill.</p>}
-          </div>
-        </section>
+        <PickupDocumentation row={row} history={history} plan={plan} />
         <section className="pickup-payment">
           <h2>What would the plan pay for?</h2>
           <p>The plan would pay the pharmacy only when later claims show the agreed refill gap closed. It would check the fill date and days supplied.</p>
@@ -62,6 +47,7 @@ export function PickupEncounter({ row, member, store }) {
       </div>
       <details className="pickup-record">
         <summary>View the pickup record</summary>
+        <p><strong>Imported claims through {dayLabel(plan.asOf - 1)}</strong></p>
         {lastFill && <p>Last {row.drug} fill on {dayLabel(lastFill[0])} for {lastFill[1]} days. The diabetes adherence record shows {history.covered} covered days through the last claims update.</p>}
         {statin && <p><strong>{statin.label}.</strong> {statin.action}</p>}
       </details>
