@@ -254,3 +254,21 @@ test('Plan and Pharmacy keep distinct tab titles and a shared, app-level preview
   await page.goBack();
   await page.waitForFunction(() => document.title === 'Stars Desk · Pharmacy');
 });
+
+test('section navigation keeps the masthead and headings on the same grid', async () => {
+  for (const [width, gutter] of [[1440, 92], [390, 16]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + '#/plan');
+    await page.evaluate(() => document.fonts.ready);
+    const nav = page.getByRole('navigation', { name: 'Sections' });
+    const navX = (await nav.boundingBox()).x;
+    for (const route of ['plan', 'list', 'safety', 'formulary', 'pharmacy']) {
+      await nav.locator(`a[href="#/${route}"]`).click();
+      await page.waitForSelector(`.tabs a[href="#/${route}"][aria-current="page"]`);
+      const [brand, tabs, heading] = await Promise.all([
+        page.locator('.brand').boundingBox(), nav.boundingBox(), page.locator('main h1').boundingBox(),
+      ]);
+      assert.deepEqual([brand.x, tabs.x, heading.x], [gutter, navX, gutter], `${width}px ${route}`);
+    }
+  }
+});
