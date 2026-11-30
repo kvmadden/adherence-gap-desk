@@ -1,6 +1,6 @@
 // The store view: one store's next 30 days of gap members at the counter, and how the whole synthetic plan
 // next meets a pharmacy. Synthetic data only.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { dayLabel } from './format.js';
 import { REACH, n, dayFull, weekday } from './shared.js';
 
@@ -138,11 +138,6 @@ export default function Pharmacy({ data, section }) {
   const asOf = data.plan.asOf;
   const [day, setDay] = useState(ph.week[0]?.day);
   const picked = ph.week.find((w) => w.day === day);
-  const dailyPickups = useRef(null);
-  function viewPickups() {
-    dailyPickups.current.focus({ preventScroll: true });
-    dailyPickups.current.scrollIntoView({ block: 'start' });
-  }
   const targetId = section === 'pilot' ? PHARMACY_PILOT : PHARMACY;
   useEffect(() => {
     // The desk loads asynchronously on direct entry and stays mounted between sections.
@@ -164,16 +159,14 @@ export default function Pharmacy({ data, section }) {
           <figcaption>
             <strong>Refills due at {ph.store} from members with an open gap, next 30 days</strong>
             <span>Darker days have more due. Pick a day this week to see who is coming in.</span>
-            {picked && <button type="button" className="link pickup-shortcut" aria-controls="daily-pickups" onClick={viewPickups}>
-              View {dayLabel(day)} pickups, starting with {picked.rows[0].drug}
-            </button>}
+            {picked && <span className="pickup-cue" role="status">{dayLabel(day)} pickups start with {picked.rows[0].drug}.</span>}
           </figcaption>
           <Calendar month={ph.month || []} week={ph.week} day={day} setDay={setDay} asOf={asOf} />
         </figure>
       </section>
 
       {picked && (
-        <section id="daily-pickups" className="a-store f-day" ref={dailyPickups} tabIndex={-1} aria-labelledby="pickup-day">
+        <section id="daily-pickups" className="a-store f-day" aria-labelledby="pickup-day">
           <PickupTable key={day} picked={picked} asOf={asOf} />
         </section>
       )}

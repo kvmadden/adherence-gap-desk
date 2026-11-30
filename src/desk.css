@@ -100,7 +100,7 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .a-cols ul, .a-lanes ul { list-style: none; margin: 0; padding: 0; }
 .a-cols li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .a-deal > h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 24px; }
-.store .f-open, .store .f-day, .store .a-deal > h2 { scroll-margin-top: 8rem; }
+.store .f-open, .store .a-deal > h2 { scroll-margin-top: 8rem; }
 .a-more { margin-top: 32px; }
 .a-more summary { font-family: var(--serif); font-size: 20px; font-weight: 600; min-height: 44px; text-wrap: balance; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
 .a-more summary::-webkit-details-marker { display: none; }
@@ -185,9 +185,9 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .f-open { align-items: center; }
 .f-open h1 { text-wrap: balance; }
 .f-day { padding-top: 32px; }
-.pickup-shortcut { display: none; }
+.pickup-cue { display: none; }
 @media (max-width: 860px) {
-  .pickup-shortcut { display: block; padding-inline: 0; text-align: left; }
+  .f-cal .pickup-cue { display: block; color: var(--ink); font-weight: 600; }
   .c-cell { min-height: 50px; padding: 4px; }
   .c-date { font-size: 9px; }
   .c-n { font-size: 17px; }
