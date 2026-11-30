@@ -1,6 +1,7 @@
 // The store view: one store's next 30 days of gap members at the counter, and how the whole synthetic plan
 // next meets a pharmacy. Synthetic data only.
 import React, { useEffect, useState } from 'react';
+import { PickupLink } from './FeaturedPickup.jsx';
 import { ChartValues } from './ChartValues.jsx';
 import { dayLabel } from './format.js';
 import { REACH, n, dayFull, weekday } from './shared.js';
@@ -82,7 +83,7 @@ export function Calendar({ month, week, day, setDay, asOf }) {
 function PickupRow({ row }) {
   return (
     <tr>
-      <th scope="row"><strong>{row.name}</strong><span>Picking up {row.drug}</span></th>
+      <th scope="row"><strong>{row.name}</strong><span>Picking up {row.drug}</span><PickupLink row={row} /></th>
       <td>{row.actions.map((a) => <p key={a.measure}><span>{a.label}</span>{a.action}</p>)}</td>
     </tr>
   );
@@ -112,7 +113,7 @@ function PickupTable({ picked, asOf }) {
   );
 }
 
-export default function Pharmacy({ data, section }) {
+export default function Pharmacy({ data, section, pickup }) {
   const ph = data.pharmacy;
   const asOf = data.plan.asOf;
   const [day, setDay] = useState(ph.week[0]?.day);
@@ -132,7 +133,7 @@ export default function Pharmacy({ data, section }) {
           <h1 id="pharmacy-overview-title">{ph.reach.counter} members have a refill due here in the next 30 days</h1>
           <p className="a-stand">Each has a refill or safety issue to review. If monthly trips make refills hard, ask whether the member prefers a 30- or 90-day supply.</p>
           <p className="a-why">The plan would pay the pharmacy for agreed refill gaps that later claims confirm were closed. One paid claim shows dispensing. The pilot would test whether pickup help improves coverage over the year.</p>
-          <div className="a-actions"><PharmacyPilotLink /></div>
+          <div className="a-actions pickup-entry"><PickupLink row={pickup} className="a-primary" /><PharmacyPilotLink /></div>
         </div>
         <figure className="a-fig f-cal">
           <figcaption>

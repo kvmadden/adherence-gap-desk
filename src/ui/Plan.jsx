@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { starFor } from '../engine/measures.js';
 import { ChartValues } from './ChartValues.jsx';
 import { scoreValues } from './score-values.js';
+import { PickupLink } from './FeaturedPickup.jsx';
 import { Stars, Track } from './bits.jsx';
 import { pointsToNextStar } from '../engine/market.js';
 import { n, savesLine } from './shared.js';
@@ -77,7 +78,7 @@ function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
   );
 }
 
-export default function Plan({ data, go }) {
+export default function Plan({ data, go, pickup }) {
   const [selected, setSelected] = useState(null);
   const [extra, setExtra] = useState(0);
   const h = data.measures.find(m => m.id === selected) || headline(data.measures) || data.measures[0];
@@ -96,6 +97,7 @@ export default function Plan({ data, go }) {
             scenarioStars > h.star ? `${h.short} adherence reaches ${scenarioStars} stars in this scenario` :
             `${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} would put ${h.short.toLowerCase()} adherence at ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
           {h && <p className="a-stand">Eligible members count when refills cover at least 80% of their treatment days by December 31.</p>}
+          {pickup && <div className="a-actions pickup-entry"><PickupLink className="a-primary" row={pickup} /></div>}
           {h && <p className="a-why">Refill measures count triple for most Medicare Advantage drug contracts and can affect bonus eligibility. In a pilot, the plan would pay pharmacies when later claims confirm a refill gap closed and compare year-end adherence with usual outreach.</p>}
           {h && <div className="measure-controls">
             <label htmlFor="plan-measure">Adherence measure</label>
@@ -104,8 +106,8 @@ export default function Plan({ data, go }) {
             </select>
           </div>}
           <div className="a-actions">
-            <button className="a-primary" onClick={() => go('list', h ? { measure: h.id } : undefined)}>Open the call list</button>
-            <a href="#/pharmacy">See the next pickup</a>
+            <a href={h ? `#/list?measure=${h.id}` : '#/list'}>Open the call list</a>
+            <a href="#/pharmacy">Full pickup schedule</a>
             <a href="#/pilot">See the call pilot design</a>
           </div>
         </div>
