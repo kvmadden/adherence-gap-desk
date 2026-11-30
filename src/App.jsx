@@ -24,6 +24,12 @@ function readHash() {
 export default function App() {
   const [data, setData] = useState(null);
   const [route, setRoute] = useState(readHash());
+  const { tab, params } = route;
+  const viewTitle = tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
+    : tab === 'pilot' || tab === 'proof' ? 'Call pilot' : TABS.find(item => item.key === tab)?.label;
+  useEffect(() => {
+    document.title = viewTitle ? `Stars Desk · ${viewTitle}` : 'Stars Desk';
+  }, [viewTitle]);
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}data/desk.json`).then((r) => r.json()).then(setData);
     const on = () => setRoute(readHash());
@@ -36,7 +42,6 @@ export default function App() {
     window.scrollTo(0, 0);
   };
   if (!data) return <div className="loading">Opening the desk</div>;
-  const { tab, params } = route;
   return (
     <ChartTooltips><div className="app">
       <header className="top">

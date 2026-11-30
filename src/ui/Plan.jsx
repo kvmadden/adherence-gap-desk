@@ -96,7 +96,7 @@ export default function Plan({ data, go }) {
             scenarioStars > h.star ? `${h.short} adherence reaches ${scenarioStars} stars in this scenario` :
             `${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} would put ${h.short.toLowerCase()} adherence at ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
           {h && <p className="a-stand">The score is the share of eligible members whose refills cover at least 80% of their treatment days by December 31.</p>}
-          {h && <p className="a-why">This month’s call list includes {n(h.onList)} members who could still reach that mark. At <a href="#/pharmacy">the next pickup</a>, a pharmacist could ask whether a longer refill would help. A pilot would check the next claim and year-end coverage.</p>}
+          {h && <p className="a-why">Each refill measure counts triple for most Medicare Advantage drug contracts. Gaining a measure star lifts the weighted score even if the overall rating stays the same. Established contracts generally need four stars overall for the quality bonus to raise their Medicare payment benchmark.</p>}
           {h && <div className="measure-controls">
             <label htmlFor="plan-measure">Adherence measure</label>
             <select id="plan-measure" value={h.id} onChange={event => { setSelected(event.target.value); setExtra(0); }}>
@@ -105,6 +105,7 @@ export default function Plan({ data, go }) {
           </div>}
           <div className="a-actions">
             <button className="a-primary" onClick={() => go('list', h ? { measure: h.id } : undefined)}>Open the call list</button>
+            <a href="#/pharmacy">See the next pickup</a>
             <a href="#/pilot">See the call pilot design</a>
           </div>
         </div>
@@ -125,11 +126,11 @@ export default function Plan({ data, go }) {
               <input id="extra-members" type="range" min="0" max={h.toNext} value={extra} onChange={event => setExtra(Number(event.target.value))} />
               <div className="cut-ends"><button type="button" aria-pressed={extra === 0} onClick={() => setExtra(0)}>Baseline</button><button type="button" aria-pressed={extra === h.toNext} onClick={() => setExtra(h.toNext)}>Reach the next cut</button></div>
               <p role="status"><strong>{scenarioRate.toFixed(1)}% · {scenarioStars} stars</strong> with {n(h.num + extra)} of {n(h.den)} eligible members reaching the threshold.</p>
-              <p className="a-src">The slider keeps the eligible population fixed. An outreach call does not guarantee a refill.</p>
+              <p className="a-src">This month’s call list includes {n(h.onList)} members who could still reach 80%. At pickup, the pharmacist can ask whether a longer supply would help.</p>
             </div>}
             <p className="market-fact">
               <strong>{mk.oneAway} of {mk.plans}</strong>
-              <span>Medicare Advantage drug contracts with published refill scores were one percentage point below the next star on at least one of three adherence measures in CMS’s 2027 ratings. The same point takes more members in a larger eligible group.</span>
+              <span>Medicare Advantage drug contracts with published adherence scores fell one percentage point short of the next star on at least one refill measure in the 2027 ratings. Those published scores are final. They do not tell us which contracts were close to a quality bonus.</span>
             </p>
           </figure>
         )}
@@ -185,6 +186,8 @@ export default function Plan({ data, go }) {
         <dt>Adherence</dt><dd>December 31 projections use each member’s refill pattern through September 30. A pilot would test that assumption.</dd>
         <dt>Safety</dt><dd>Part-year rates through September 30.</dd>
         <dt>Cut points</dt><dd>The 2027 CMS cut points stand in for the 2028 ratings this year’s data feeds.</dd>
+        <dt>Weights</dt><dd>The three adherence measures each carry a weight of 3 in this fictional plan. For contracts serving only Puerto Rico, CMS gives all three a weight of zero. <a href="https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=146">CMS measure weights</a></dd>
+        <dt>Bonus check</dt><dd>Before pricing a possible bonus, rerun your contract’s overall rating with this measure one star higher. Hold every other measure fixed. <a href="https://www.medpac.gov/wp-content/uploads/2026/03/Mar26_Ch12_MedPAC_Report_To_Congress_SEC.pdf">MedPAC quality bonus rules</a></dd>
       </dl>
     </div>
   );

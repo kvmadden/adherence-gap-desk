@@ -4,7 +4,7 @@ Live: [stars.kvmadden.com](https://stars.kvmadden.com). The pharmacy view is at 
 
 A Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
 
-The margin is thin. In CMS's 2027 ratings, 385 of 567 Medicare Advantage drug contracts had a rounded public score one percentage point below the next cut point on at least one adherence measure, and those three measures count triple ([CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data)).
+In CMS’s published 2027 ratings, 385 of 567 Medicare Advantage drug contracts with an adherence score were one percentage point below the next star on at least one refill measure. These measures carry triple weight for most contracts. A higher measure star can leave the overall rating unchanged. Established contracts generally need four stars overall for a quality bonus to raise their Medicare payment benchmark. [CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data) · [Weights and bonus rules](docs/SOURCES.md#measure-rules-weights-and-cut-points)
 
 ![Each adherence measure against every real Medicare Advantage drug plan in CMS's 2027 ratings, with contracts one percentage point from the next cut point in gold](docs/img/real-plans.png)
 

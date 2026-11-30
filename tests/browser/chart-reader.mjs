@@ -233,3 +233,22 @@ test('both plan entries lead to the pickup questions and their separate claims c
   assert.match(await pilot.innerText(), /next fill date and days supplied/);
   assert.match(await pilot.innerText(), /separately for a statin fill/);
 });
+
+test('Plan and Pharmacy keep distinct tab titles and a shared, app-level preview', async () => {
+  await page.goto(base + '#/plan');
+  await page.locator('.market-fact').waitFor();
+  assert.equal(await page.title(), 'Stars Desk · Plan');
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://stars.kvmadden.com/');
+  const share = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
+  assert.equal(share.origin, 'https://stars.kvmadden.com');
+  const image = await page.request.get(new URL(share.pathname, base).href);
+  assert.equal(image.status(), 200);
+  assert.match(image.headers()['content-type'], /image\/png/);
+  await page.locator('.a-actions a[href="#/pharmacy"]').click();
+  await page.locator('#pharmacy-overview-title').waitFor();
+  assert.equal(await page.title(), 'Stars Desk · Pharmacy');
+  await page.locator('.a-actions a[href="#/pharmacy?section=pilot"]').click();
+  await page.waitForFunction(() => document.title === 'Stars Desk · Pickup pilot');
+  await page.goBack();
+  await page.waitForFunction(() => document.title === 'Stars Desk · Pharmacy');
+});

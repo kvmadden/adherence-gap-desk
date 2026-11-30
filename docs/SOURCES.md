@@ -9,7 +9,7 @@ These are the latest published cut points. The 2027 ratings are built on 2025 da
 CMS, *Medicare 2027 Part C & D Star Ratings Technical Notes*, last updated 11/04/2026.
 https://www.cms.gov/files/document/2027-tech-notes-2026-09-30.pdf
 
-| Measure | Weight | MA-PD cut points (2, 3, 4, 5 stars) | MA-PD average |
+| Measure | Weight in the demo | MA-PD cut points (2, 3, 4, 5 stars) | MA-PD average |
 | --- | --- | --- | --- |
 | D08 Medication Adherence for Diabetes Medications | 3 | 86, 89, 91, 93 | 89% |
 | D09 Medication Adherence for Hypertension (RAS antagonists) | 3 | 84, 88, 90, 93 | 89% |
@@ -19,6 +19,10 @@ https://www.cms.gov/files/document/2027-tech-notes-2026-09-30.pdf
 | D13 Polypharmacy: Use of Multiple Anticholinergic Medications in Older Adults (Poly-ACH), lower is better | 1 | 15, 11, 7, 5 | 9% |
 
 Higher-is-better cut points are the lower bound for each star. Lower-is-better cut points are the upper bound (a rate at or below 8% earns 5 stars on COB). Measure scores are rounded to whole percents before cut points apply (Technical Notes, "Rounding Rules for Measure Scores").
+
+Attachment G assigns weight 3 to each of D08, D09 and D10 for most MA-PD contracts. The weight is zero for contracts serving only Puerto Rico. Moving a measure from three to four stars increases its contribution to the weighted score wherever its weight is positive. The displayed overall rating can stay the same. [CMS 2027 Technical Notes, Attachment G](https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=146)
+
+Established Medicare Advantage contracts generally need at least four stars overall for the quality bonus to raise their payment benchmark, subject to county caps. The 2027 ratings inform 2028 MA quality bonuses. This program applies to Medicare Advantage. Stand-alone Part D plans receive no MA quality bonus, and CMS does not pay pharmacies a quality bonus for individual refills. [CMS 2027 Star Ratings fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-advantage-part-d-star-ratings) · [MedPAC March 2026 report, chapter 12](https://www.medpac.gov/wp-content/uploads/2026/03/Mar26_Ch12_MedPAC_Report_To_Congress_SEC.pdf)
 
 From the same document:
 - Adherence denominator: at least two fills on unique dates of service, a treatment period from the first fill to year end of at least 91 days, age 18 or older.

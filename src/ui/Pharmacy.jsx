@@ -23,9 +23,9 @@ export const AT_COUNTER = {
   D13: 'Safety fax to the prescriber with a non-anticholinergic option',
 };
 const PILOT_STEPS = [
-  { title: 'Before pickup', lines: ['The plan would send a weekly list with the measure, last fill and days to spare.', 'It would identify members its own team will contact.'] },
-  { title: 'At the counter', lines: ['Ask what the member prefers and record their answer.', 'Contact the prescriber if the member wants an option that needs a new prescription.'] },
-  { title: 'Proposed payment terms', lines: ['The plan would pay for a gap closure only after later claims confirm it.', 'For adherence, check the next fill date and days supplied. Did fills cover at least 80% of treatment days by December 31?', 'For statin use in diabetes, check separately for a statin fill during the measurement year.'] },
+  { title: 'Before pickup', lines: ['Agree on which refill gaps qualify for payment.', 'The plan would share the measure, last fill and days to spare, and identify members its own team will contact.'] },
+  { title: 'At the counter', lines: ['Ask what got in the way of the refill. Offer a fix the member wants and record their choice.', 'Contact the prescriber if that choice needs a new prescription.'] },
+  { title: 'Proposed payment terms', lines: ['The plan would pay for a gap closure only after later claims confirm it.', 'Check the next fill date and days supplied against the agreed refill gap.', 'For statin use in diabetes, check separately for a statin fill during the measurement year.'] },
 ];
 
 const COLS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -130,8 +130,8 @@ export default function Pharmacy({ data, section }) {
         <div className="a-copy">
           <p className="a-kicker">{ph.store}</p>
           <h1 id="pharmacy-overview-title">{ph.reach.counter} members have a refill due here in the next 30 days</h1>
-          <p className="a-stand">Each has a refill or safety issue to review. At pickup, a pharmacist can ask whether the member prefers a 30- or 90-day supply.</p>
-          <p className="a-why">For adherence, the plan would check the next refill claim and whether fills covered at least 80% of treatment days by year end. Whether a pickup conversation helps is untested.</p>
+          <p className="a-stand">Each has a refill or safety issue to review. If monthly trips make refills hard, ask whether the member prefers a 30- or 90-day supply.</p>
+          <p className="a-why">The plan would pay the pharmacy for agreed refill gaps that later claims confirm were closed. One paid claim shows dispensing. The pilot would test whether pickup help improves coverage over the year.</p>
           <div className="a-actions"><PharmacyPilotLink /></div>
         </div>
         <figure className="a-fig f-cal">
@@ -190,7 +190,7 @@ export default function Pharmacy({ data, section }) {
           ))}
         </div>
         <h3>February readout</h3>
-        <p className="lede">Once December claims settle, compare the share who met the adherence threshold in each group. Count everyone as assigned, including members who never picked up. Record pharmacist minutes per pickup and how long members wait in each group so the plan and store can weigh any gain against the extra work.</p>
+        <p className="lede">Once December claims settle, compare the share reaching 80% coverage in each group. Count everyone as assigned, including missed pickups. If pickup help beats usual outreach, calculate the extra cost per additional member reaching 80%, including pharmacy fees. Review pharmacist minutes and pickup waits in both groups before expanding.</p>
       </section>
 
       <details className="a-more">
