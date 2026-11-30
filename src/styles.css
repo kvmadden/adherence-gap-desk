@@ -36,10 +36,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tab .short { display: none; }
 main { flex: 1; }
 .page { max-width: 1280px; margin: 0 auto; padding: 48px 32px 64px; }
-.foot { display: flex; justify-content: space-between; gap: 16px; padding: 16px 32px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
-.foot-text { display: flex; flex-direction: column; gap: 4px; }
-.foot-text p { margin: 0; }
-.foot a { color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
 
 .hero { max-width: 860px; margin-bottom: 48px; }
 .hero.small { margin-bottom: 32px; }
@@ -190,7 +186,6 @@ h1.h2, h2 { font-family: 'IBM Plex Sans', sans-serif; font-weight: 600; font-siz
   .proofgrid { grid-template-columns: 1fr; }
   .bars li { grid-template-columns: 1fr 48px; }
   .bars li .bar { grid-column: 1 / -1; grid-row: 2; }
-  .foot { flex-direction: column; padding: 16px; }
   .fax { padding: 16px; }
   .strip .mlabel { display: none; font-size: 26px; }
   .strip .mlabel.q { display: inline; }

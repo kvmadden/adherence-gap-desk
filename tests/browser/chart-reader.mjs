@@ -146,3 +146,66 @@ test('reverse Tab reveals the picker below the sticky masthead on a narrow phone
     await tip.waitFor({ state: 'hidden' });
   }
 });
+
+test('chart keys describe the plotted marks and footer links reach the correct pilot', async () => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(base + '#/plan');
+  const legend = page.getByRole('list', { name: 'Score chart key' });
+  await legend.waitFor();
+  await page.getByRole('button', { name: 'Baseline' }).click();
+  assert.equal(await legend.locator('li').count(), 2);
+  await page.getByRole('button', { name: 'Reach the next cut' }).click();
+  assert.equal(await legend.locator('li').count(), 3);
+  assert.match(await legend.innerText(), /Scenario score/);
+  const source = page.locator('.chart-scale a');
+  const foot = page.getByRole('contentinfo');
+  assert.equal(await foot.getByRole('link', { name: 'CMS 2027 Star Ratings tables' }).getAttribute('href'), await source.getAttribute('href'));
+  const pilot = foot.getByRole('link', { name: 'See the pilot design' });
+  await pilot.focus();
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'What the demo logs' }).waitFor();
+
+  await page.getByRole('navigation').getByRole('link', { name: 'Store' }).click();
+  const groups = page.getByRole('list', { name: 'Members by next pharmacy contact' });
+  await groups.waitFor();
+  assert.equal(await groups.locator('li').count(), 4);
+  for (const row of await groups.locator('li').all()) {
+    const mark = await row.locator('i').boundingBox();
+    assert.equal(mark.height, mark.width);
+  }
+  await foot.getByRole('link', { name: 'Pharmacy encounter pilot' }).tap();
+  assert.equal(new URL(page.url()).hash, '#/pharmacy?section=pilot');
+  await page.getByRole('heading', { name: 'Pharmacy encounter pilot' }).waitFor();
+});
+
+test('no recent fill squares match their hollow key and mail-order squares stay filled', async () => {
+  await page.goto(base + '#/pharmacy');
+  const key = page.getByRole('list', { name: 'Members by next pharmacy contact' });
+  await key.waitFor();
+  const surface = await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor);
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const chart = page.locator('.a-units:visible');
+    for (const group of ['none', 'mail']) {
+      const swatch = await key.locator(`[data-group="${group}"]`).evaluate(el => {
+        const style = getComputedStyle(el);
+        return { fill: style.backgroundColor, stroke: style.borderTopColor };
+      });
+      const marks = await chart.locator(`rect[data-mark="${group}"]`).evaluateAll(rects =>
+        rects.map(rect => ({ fill: getComputedStyle(rect).fill, stroke: getComputedStyle(rect).stroke }))
+      );
+      const hollow = group === 'none';
+      assert.equal(marks.length, hollow ? 21 : 57);
+      if (hollow) {
+        assert.equal(marks[0].fill, surface, 'The hollow square must show the page color');
+        assert.notEqual(swatch.stroke, surface);
+      } else {
+        assert.notEqual(swatch.fill, surface);
+      }
+      for (const mark of marks) {
+        assert.equal(mark.fill, swatch.fill);
+        assert.equal(mark.stroke, hollow ? swatch.stroke : 'none');
+      }
+    }
+  }
+});
