@@ -15,7 +15,7 @@ The ranking weights and the projection are planning guesses. The projection's on
 
 ## Real plans
 
-The bars show published scores for Medicare Advantage drug contracts. Gold marks a rounded score one percentage point below the next measure star. In CMS’s final 2027 ratings, 385 of 567 contracts with an adherence score were that close on at least one of the three refill measures. This count cannot show how close any contract was to an overall quality bonus.
+The bars show scores for contracts CMS rated as Medicare Advantage drug plans, including drug-offering Section 1876 Cost contracts. Gold marks a rounded score one percentage point below the next measure star. In CMS’s final 2027 ratings, 385 of 567 contracts with an adherence score were that close on at least one of the three refill measures. This count cannot show how close any contract was to an overall quality bonus.
 
 Before pricing a possible bonus, the buyer should recalculate its own overall rating with the adherence measure one star higher and every other measure fixed. A measure gain can raise the weighted score while leaving the overall rating in the same band. [Weights and bonus rules](SOURCES.md#measure-rules-weights-and-cut-points)
 

@@ -37,7 +37,7 @@ function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
   const px = x(scenarioRate);
   const baselineX = x(m.rate);
   const total = hist.reduce((sum, [, count]) => sum + count, 0);
-  const description = `${m.short} adherence. CMS 2027 scores for ${n(total)} Medicare Advantage drug plans. Scores rounded to whole percentages, shown from 78% to 98%. `
+  const description = `${m.short} adherence. CMS 2027 scores for ${n(total)} contracts rated as Medicare Advantage drug plans. Scores rounded to whole percentages, shown from 78% to 98%. `
     + (extra ? `Scenario with ${n(m.num + extra)} of ${n(m.den)} eligible members reaching 80% days covered, ${scenarioRate.toFixed(1)}% by December 31.`
       : `The synthetic plan projects ${m.rate.toFixed(1)}% by December 31.`);
   return (
@@ -95,8 +95,8 @@ export default function Plan({ data, go }) {
           {h ? <h1>{h.star === 5 ? `${h.short} is already at 5 stars` :
             scenarioStars > h.star ? `${h.short} adherence reaches ${scenarioStars} stars in this scenario` :
             `${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} would put ${h.short.toLowerCase()} adherence at ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
-          {h && <p className="a-stand">The score is the share of eligible members whose refills cover at least 80% of their treatment days by December 31.</p>}
-          {h && <p className="a-why">Each refill measure counts triple for most Medicare Advantage drug contracts. Gaining a measure star lifts the weighted score even if the overall rating stays the same. Established contracts generally need four stars overall for the quality bonus to raise their Medicare payment benchmark.</p>}
+          {h && <p className="a-stand">Eligible members count when refills cover at least 80% of their treatment days by December 31.</p>}
+          {h && <p className="a-why">Refill measures count triple for most Medicare Advantage drug contracts and can affect bonus eligibility. In a pilot, the plan would pay pharmacies when later claims confirm a refill gap closed and compare year-end adherence with usual outreach.</p>}
           {h && <div className="measure-controls">
             <label htmlFor="plan-measure">Adherence measure</label>
             <select id="plan-measure" value={h.id} onChange={event => { setSelected(event.target.value); setExtra(0); }}>
@@ -112,7 +112,7 @@ export default function Plan({ data, go }) {
         {h && hm && (
           <figure className="a-fig">
             <figcaption>
-              <strong>{h.label}: {n(hm.plans)} Medicare Advantage drug plans with a score</strong>
+              <strong>{h.label}: {n(hm.plans)} contracts rated as Medicare Advantage drug plans</strong>
               <p className="chart-scale"><a href={mk.source.page}>CMS 2027 Star Ratings</a> · Rounded to whole percentages, 78% to 98% shown.</p>
               <ul className="score-key" aria-label="Score chart key">
                 <li><i className="near-key" aria-hidden="true" />One point below a cut</li>
@@ -130,7 +130,7 @@ export default function Plan({ data, go }) {
             </div>}
             <p className="market-fact">
               <strong>{mk.oneAway} of {mk.plans}</strong>
-              <span>Medicare Advantage drug contracts with published adherence scores fell one percentage point short of the next star on at least one refill measure in the 2027 ratings. Those published scores are final. They do not tell us which contracts were close to a quality bonus.</span>
+              <span>contracts CMS rated as Medicare Advantage drug plans and scored on adherence fell one percentage point below the next star on at least one refill measure. These final 2027 scores do not show which contracts were close to a bonus.</span>
             </p>
           </figure>
         )}
@@ -139,7 +139,7 @@ export default function Plan({ data, go }) {
       <section className="a-multi">
         <div className="a-sechead">
           <h2>All six measures, if nothing changes</h2>
-          <p>Rounded Medicare Advantage drug plan scores in the 2027 CMS ratings.</p>
+          <p>Rounded scores for contracts CMS rated as Medicare Advantage drug plans in 2027.</p>
           <ul className="score-key" aria-label="Measure strip key">
             <li><i className="cut-key" aria-hidden="true" />Star cut point</li>
             <li><i className="plan-key" aria-hidden="true" />Fictional plan</li>
@@ -187,7 +187,7 @@ export default function Plan({ data, go }) {
         <dt>Safety</dt><dd>Part-year rates through September 30.</dd>
         <dt>Cut points</dt><dd>The 2027 CMS cut points stand in for the 2028 ratings this year’s data feeds.</dd>
         <dt>Weights</dt><dd>The three adherence measures each carry a weight of 3 in this fictional plan. For contracts serving only Puerto Rico, CMS gives all three a weight of zero. <a href="https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=146">CMS measure weights</a></dd>
-        <dt>Bonus check</dt><dd>Before pricing a possible bonus, rerun your contract’s overall rating with this measure one star higher. Hold every other measure fixed. <a href="https://www.medpac.gov/wp-content/uploads/2026/03/Mar26_Ch12_MedPAC_Report_To_Congress_SEC.pdf">MedPAC quality bonus rules</a></dd>
+        <dt>Bonus check</dt><dd>Established Medicare Advantage contracts generally need four stars overall for the quality bonus to raise their payment benchmark. Before pricing that possibility, rerun your overall rating with this measure one star higher and every other measure fixed. <a href="https://www.medpac.gov/wp-content/uploads/2026/03/Mar26_Ch12_MedPAC_Report_To_Congress_SEC.pdf">MedPAC quality bonus rules</a></dd>
       </dl>
     </div>
   );

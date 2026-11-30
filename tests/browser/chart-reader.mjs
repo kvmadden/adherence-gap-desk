@@ -82,12 +82,12 @@ test('edge bars expose concise counts and keep the histogram clear at 320 pixels
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(base + '#/plan');
   const plot = page.locator('.a-cut');
-  assert.match(await plot.getAttribute('aria-label'), /CMS 2027 scores for 561.*synthetic plan projects 89.7% by December 31/i);
+  assert.match(await plot.getAttribute('aria-label'), /CMS 2027 scores for 561 contracts rated as Medicare Advantage drug plans.*synthetic plan projects 89.7% by December 31/i);
   const bar = plot.locator('[data-mark="bar-96"]');
   await bar.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await bar.hover();
   const tip = page.getByRole('tooltip');
-  assert.equal(await tip.innerText(), '96% score\n8 of 561 plans in the 2027 CMS ratings.');
+  assert.equal(await tip.innerText(), '96% score\n8 of 561 contracts in the 2027 CMS ratings.');
   const bubble = await tip.boundingBox();
   const chart = await plot.boundingBox();
   assert(bubble.x >= 0 && bubble.x + bubble.width <= 320);
@@ -216,7 +216,9 @@ test('both plan entries lead to the pickup questions and their separate claims c
     await page.goto(base + route);
     const opening = page.locator('.a-open.plan');
     assert.match(await opening.getByRole('heading', { level: 1 }).innerText(), /13 more members.*diabetes adherence.*4 stars/i);
-    assert.match(await opening.locator('.a-stand').innerText(), /eligible members.*refills cover at least 80%.*December 31/);
+    assert.match(await opening.locator('.a-stand').innerText(), /eligible members.*refills cover at least 80%.*December 31/i);
+    assert.match(await opening.locator('.a-why').innerText(), /would pay pharmacies when later claims confirm a refill gap closed.*usual outreach/);
+    assert.match(await opening.locator('.market-fact').innerText(), /385 of 567\s+contracts CMS rated as Medicare Advantage drug plans and scored on adherence/);
     await opening.getByRole('link', { name: 'the next pickup' }).click();
     await page.locator('#pharmacy-overview-title').waitFor();
   }

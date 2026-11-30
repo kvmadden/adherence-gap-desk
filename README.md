@@ -4,9 +4,9 @@ Live: [stars.kvmadden.com](https://stars.kvmadden.com). The pharmacy view is at 
 
 A Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
 
-In CMS’s published 2027 ratings, 385 of 567 Medicare Advantage drug contracts with an adherence score were one percentage point below the next star on at least one refill measure. These measures carry triple weight for most contracts. A higher measure star can leave the overall rating unchanged. Established contracts generally need four stars overall for a quality bonus to raise their Medicare payment benchmark. [CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data) · [Weights and bonus rules](docs/SOURCES.md#measure-rules-weights-and-cut-points)
+In CMS’s published 2027 ratings, 385 of 567 contracts that CMS rated as Medicare Advantage drug plans and scored on adherence were one percentage point below the next star on at least one refill measure. These measures carry triple weight for most contracts. A higher measure star can leave the overall rating unchanged. Established Medicare Advantage contracts generally need four stars overall for a quality bonus to raise their Medicare payment benchmark. [CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data) · [Weights and bonus rules](docs/SOURCES.md#measure-rules-weights-and-cut-points)
 
-![Each adherence measure against every real Medicare Advantage drug plan in CMS's 2027 ratings, with contracts one percentage point from the next cut point in gold](docs/img/real-plans.png)
+![Score distributions for the three adherence measures among contracts CMS rated as Medicare Advantage drug plans, with the fictional plan marked by a dot](docs/img/real-plans.png)
 
 The members and claims are a synthetic plan of 6,000 members. No real member or claim data is used. Measure rules, weights and cut points come from the CMS 2027 Star Ratings Technical Notes, and real plan scores from CMS's public 2027 data tables ([docs/SOURCES.md](docs/SOURCES.md)).
 
@@ -14,7 +14,7 @@ The members and claims are a synthetic plan of 6,000 members. No real member or 
 
 ## What it does
 
-- **Plan.** Projects where each Part D measure lands on December 31 from each member's own refill pattern, and how many members separate it from the next star, against the latest published cut points (2027 Star Ratings, standing in for the 2028 ratings that 2026 data feeds). Bars behind each measure show where every real Medicare Advantage drug plan scored in CMS's 2027 ratings, with contracts one percentage point from the next cut point in gold.
+- **Plan.** Projects where each Part D measure lands on December 31 from each member's own refill pattern, and how many members separate it from the next star, against the latest published cut points (2027 Star Ratings, standing in for the 2028 ratings that 2026 data feeds). Bars behind each measure show scores for contracts CMS rated as Medicare Advantage drug plans in 2027, with contracts one percentage point from the next cut point in gold.
 - **Call list.** For each member it shows days covered so far, how many more days they can miss and still reach 80%, the last day to refill, a likely barrier read from the claims and the fix to offer (a 90-day supply with auto-refill, one pharmacy with synced dates, a lower-cost option and an Extra Help check, or a clinical call about side effects). One call covers every adherence drug the member takes. It picks members a call can still help, then orders them by who has the least time to spare.
 - **Judgment lanes.** Members who cannot reach 80% this year, new starts with one fill (a second fill adds them to the measure, so clinical need decides), and members whose claims show a therapy change (ask the prescriber, do not push a refill).
 - **Safety faxes.** Statin use in diabetes, opioids with benzodiazepines and two anticholinergics, grouped into one fax per prescriber with a specific ask and references.

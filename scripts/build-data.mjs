@@ -170,6 +170,6 @@ writeFileSync(`${root}public/data/desk.json`, JSON.stringify(out));
 console.log('wrote public/data/desk.json', (JSON.stringify(out).length / 1024).toFixed(0), 'KB');
 console.log(measures.map((m) => `${m.id} ${m.rate.toFixed(1)} ${m.star}* toNext ${m.toNext} open ${m.open} onList ${m.onList}`).join('\n'));
 console.log(safetyMeasures.map((m) => `${m.id} ${m.num}/${m.den} ${m.rate.toFixed(1)} ${m.star}* toNext ${m.toNext} heading ${m.heading}`).join('\n'));
-console.log('market', `${market.oneAway} of ${market.plans} MA-PD plans one point from the next star`, 'check', market.check);
+console.log('market', `${market.oneAway} of ${market.plans} contracts rated as MA-PD one point from the next star`, 'check', market.check);
 console.log('pharmacy', pharmacy.store, pharmacy.planMembersWithGaps, pharmacy.reach, JSON.stringify(pharmacy.byGap));
 console.log('lanes', laneCounts, 'faxes', faxes.length, 'changes', changes.map((c) => `${c.drug} ${c.count}/${c.high} grade ${c.grade}`).join(', '));
