@@ -1,8 +1,15 @@
 // The store view: one store's next 30 days of gap members at the counter, and how the whole synthetic plan
 // next meets a pharmacy. Synthetic data only.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { dayLabel } from './format.js';
 import { REACH, n, dayFull, weekday } from './shared.js';
+
+const PHARMACY = '/pharmacy';
+const PHARMACY_PILOT = `${PHARMACY}?section=pilot`;
+
+export function PharmacyPilotLink() {
+  return <a href={`#${PHARMACY_PILOT}`}>Pharmacy encounter pilot</a>;
+}
 
 export const ORDER = ['D08', 'D09', 'D10', 'D11', 'D12', 'D13'];
 export const LABEL = { D08: 'Diabetes adherence', D09: 'Blood pressure adherence', D10: 'Statin adherence', D11: 'Statin use in diabetes', D12: 'Opioid with benzodiazepine', D13: 'Two anticholinergics' };
@@ -17,7 +24,7 @@ export const AT_COUNTER = {
 export const PAYS = [
   { title: 'The plan sends', lines: ['A weekly file of its members with an open gap', 'Measure, days to spare and last fill, by the CMS rules', 'Any member it wants handled by its own team instead'] },
   { title: 'The store does', lines: ['Flags the member in the pickup workflow before they arrive', 'The counter action for each gap, in one conversation', 'Prescriber requests for anything that needs a new prescription', 'Logs what it offered and what the member said'] },
-  { title: 'The plan pays for', lines: ['Closures its own claims confirm, using the CMS rules', 'Adherence: the member ends the year at 80% or higher', 'Statin in diabetes: a statin fill in the measurement year', 'Not for calls, attempts or flags on their own'] },
+  { title: 'The plan pays for', lines: ['Closures its own claims confirm, using the CMS rules', 'For adherence, fills cover at least 80% of eligible days by December 31', 'Statin in diabetes: a statin fill in the measurement year', 'Not for calls, attempts or flags on their own'] },
 ];
 
 const COLS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -93,19 +100,27 @@ export function Calendar({ month, week, day, setDay, asOf }) {
   );
 }
 
-export default function Pharmacy({ data }) {
+export default function Pharmacy({ data, section }) {
   const ph = data.pharmacy;
   const asOf = data.plan.asOf;
   const [day, setDay] = useState(ph.week[0]?.day);
   const picked = ph.week.find((w) => w.day === day);
+  const targetId = section === 'pilot' ? PHARMACY_PILOT : PHARMACY;
+  useEffect(() => {
+    // The desk loads asynchronously on direct entry and stays mounted between sections.
+    const target = document.getElementById(targetId);
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+  }, [targetId]);
   return (
     <div className="page store">
-      <section className="a-open f-open">
+      <section className="a-open f-open" id={PHARMACY} tabIndex={-1} aria-labelledby="pharmacy-overview-title">
         <div className="a-copy">
           <p className="a-kicker">{ph.store} <span>·</span> synthetic plan, October 1</p>
-          <h1>{ph.reach.counter} gap members have a refill due at this store in the next 30 days</h1>
+          <h1 id="pharmacy-overview-title">{ph.reach.counter} gap members have a refill due at this store in the next 30 days</h1>
           <p className="a-stand">Each one can be flagged before they arrive, so the gap gets raised at pickup.</p>
           <p className="a-why">Members come to the pharmacy on their own, at pickup, the drive-thru, a delivery, a call or the app, whatever plan they are in. The store gets paid only for closures the plan's own claims confirm.</p>
+          <div className="a-actions"><PharmacyPilotLink /></div>
         </div>
         <figure className="a-fig f-cal">
           <figcaption>
@@ -150,7 +165,8 @@ export default function Pharmacy({ data }) {
       </section>
 
       <section className="a-deal">
-        <h2>The deal a store offers a plan</h2>
+        <h2 id={PHARMACY_PILOT} tabIndex={-1}>Pharmacy encounter pilot</h2>
+        <p className="lede">In October, randomly assign members with an open adherence gap and a refill due at this store to two groups. Both receive the plan's usual outreach. Only the second group gets a pickup flag so the pharmacist can offer help at the counter.</p>
         <div className="a-cols">
           {PAYS.map((c) => (
             <div key={c.title}>
@@ -159,6 +175,8 @@ export default function Pharmacy({ data }) {
             </div>
           ))}
         </div>
+        <h3>February readout</h3>
+        <p className="lede">Once December claims settle, compare the share who met the adherence threshold in each group. Count everyone as assigned, including members who never picked up. Record pharmacist minutes per pickup and how long members wait in each group so the plan and store can weigh any gain against the extra work.</p>
       </section>
 
       <details className="a-more">
@@ -173,7 +191,6 @@ export default function Pharmacy({ data }) {
           </tbody>
         </table>
       </details>
-      <p className="a-note">Prove it the same way as the call list: randomize gap members into the counter flag or the plan's usual outreach, and compare closures on the plan's claims at year end. No outcome claim before that.</p>
     </div>
   );
 }
