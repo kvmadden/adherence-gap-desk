@@ -177,3 +177,35 @@ test('chart keys describe the plotted marks and footer links reach the correct p
   assert.equal(new URL(page.url()).hash, '#/pharmacy?section=pilot');
   await page.getByRole('heading', { name: 'Pharmacy encounter pilot' }).waitFor();
 });
+
+test('no recent fill squares match their hollow key and mail-order squares stay filled', async () => {
+  await page.goto(base + '#/pharmacy');
+  const key = page.getByRole('list', { name: 'Members by next pharmacy contact' });
+  await key.waitFor();
+  const surface = await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor);
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const chart = page.locator('.a-units:visible');
+    for (const group of ['none', 'mail']) {
+      const swatch = await key.locator(`[data-group="${group}"]`).evaluate(el => {
+        const style = getComputedStyle(el);
+        return { fill: style.backgroundColor, stroke: style.borderTopColor };
+      });
+      const marks = await chart.locator(`rect[data-mark="${group}"]`).evaluateAll(rects =>
+        rects.map(rect => ({ fill: getComputedStyle(rect).fill, stroke: getComputedStyle(rect).stroke }))
+      );
+      const hollow = group === 'none';
+      assert.equal(marks.length, hollow ? 21 : 57);
+      if (hollow) {
+        assert.equal(marks[0].fill, surface, 'The hollow square must show the page color');
+        assert.notEqual(swatch.stroke, surface);
+      } else {
+        assert.notEqual(swatch.fill, surface);
+      }
+      for (const mark of marks) {
+        assert.equal(mark.fill, swatch.fill);
+        assert.equal(mark.stroke, hollow ? swatch.stroke : 'none');
+      }
+    }
+  }
+});

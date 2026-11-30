@@ -60,7 +60,7 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .a-units { display: block; width: 100%; height: auto; }
 .a-units .u.walk { fill: var(--teal); }
 .a-units .u.call { fill: var(--store-call); }
-.a-units .u.quiet { fill: var(--other-reach); }
+.a-units [data-mark="mail"] { fill: var(--other-reach); }
 .a-units.narrow { display: none; }
 .a-src { font-size: 12px; color: var(--muted); margin: 16px 0 0; }
 
@@ -309,7 +309,7 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .reach-key [data-group="walk-in"] { background: var(--teal); }
 .reach-key [data-group="store-call"] { background: var(--store-call); }
 .reach-key [data-group="mail"] { background: var(--other-reach); }
-.reach-key [data-group="none"] { border: 1px solid var(--muted); }
+.reach-key [data-group="none"] { background: var(--surface); border: 1px solid var(--muted); }
 .a-units rect[data-mark="none"] { fill: var(--surface); stroke: var(--muted); }
 .foot { border-top: 1px solid var(--ink); color: var(--muted); font-size: .875rem; line-height: 1.55; }
 .foot-inner {
