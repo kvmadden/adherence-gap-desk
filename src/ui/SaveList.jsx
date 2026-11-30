@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { CoverageStrip, Chip } from './bits.jsx';
 import { dayLabel, pct, BARRIER_LABEL, LANES, firstName } from './format.js';
 
@@ -100,7 +100,18 @@ function LogCall({ id, logged, setLogged }) {
   );
 }
 
+const smallScreen = () => window.matchMedia('(max-width: 860px)');
+function observeScreen(callback) {
+  const query = smallScreen();
+  query.addEventListener('change', callback);
+  return () => query.removeEventListener('change', callback);
+}
+
 export default function SaveList({ data, params, go }) {
+  const mobile = useSyncExternalStore(observeScreen, () => smallScreen().matches, () => false);
+  const detail = useRef(null);
+  const trigger = useRef(null);
+  const Detail = mobile ? 'dialog' : 'section';
   const [logged, setLogged] = useState({});
   const [lane, setLane] = useState(params.get('lane') || 'save');
   useEffect(() => setLane(params.get('lane') || 'save'), [params.get('lane')]);
@@ -119,6 +130,16 @@ export default function SaveList({ data, params, go }) {
   const [sheet, setSheet] = useState(Boolean(member));
   useEffect(() => { if (member) setSheet(true); }, [member]);
 
+  useLayoutEffect(() => {
+    if (!mobile || !sheet || !current) return;
+    const dialog = detail.current;
+    dialog.showModal();
+    dialog.querySelector('.back').focus();
+    return () => {
+      dialog.close();
+      trigger.current?.focus({ preventScroll: true });
+    };
+  }, [mobile, sheet, current?.id]);
   return (
     <div className="page list">
       <div className="listhead">
@@ -147,7 +168,7 @@ export default function SaveList({ data, params, go }) {
             const lead = open[0] || m.measures[0];
             return (
               <li key={m.id}>
-                <button className={sel === m.id ? 'row on' : 'row'} onClick={() => { setSel(m.id); setSheet(true); }}>
+                <button className={sel === m.id ? 'row on' : 'row'} onClick={event => { trigger.current = event.currentTarget; setSel(m.id); setSheet(mobile); }}>
                   <span className="rank mono">{m.rank || ''}</span>
                   <span className="who">
                     <strong>{m.name}</strong>
@@ -169,12 +190,12 @@ export default function SaveList({ data, params, go }) {
             );
           })}
         </ol>
-        <section className={sheet ? 'detail open' : 'detail'} aria-live="polite">
+        <Detail ref={detail} className="detail" aria-labelledby="member-detail-title" onCancel={mobile ? event => { event.preventDefault(); setSheet(false); } : undefined}>
           {current && (
             <>
+              {mobile && <div className="member-tools"><button className="ghost back" onClick={() => setSheet(false)}>Back to list</button></div>}
               <div className="dhead">
-                <button className="ghost back" onClick={() => setSheet(false)}>Back to list</button>
-                <h2>{current.name}</h2>
+                <h2 id="member-detail-title">{current.name}</h2>
                 <p className="sub">
                   {current.age} · {current.id}
                   {current.callBy != null && lane === 'save' ? ` · call by ${dayLabel(current.callBy)}` : ''}
@@ -192,7 +213,7 @@ export default function SaveList({ data, params, go }) {
                 .map((r) => <MeasureCard key={r.measure} row={r} asOf={data.plan.asOf} />)}
             </>
           )}
-        </section>
+        </Detail>
       </div>
     </div>
   );

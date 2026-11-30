@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { ChartTooltips } from './ui/ChartValues.jsx';
 import Plan from './ui/Plan.jsx';
 import SaveList from './ui/SaveList.jsx';
 import Safety from './ui/Safety.jsx';
 import Formulary from './ui/Formulary.jsx';
 import Pilot from './ui/Pilot.jsx';
 import Pharmacy, { PharmacyPilotLink } from './ui/Pharmacy.jsx';
-import { dayLabel } from './ui/format.js';
 
 const TABS = [
   { key: 'plan', label: 'Plan', short: 'Plan' },
@@ -38,21 +38,18 @@ export default function App() {
   if (!data) return <div className="loading">Opening the desk</div>;
   const { tab, params } = route;
   return (
-    <div className="app">
+    <ChartTooltips><div className="app">
       <header className="top">
         <a className="brand" href="#/plan" aria-label="Stars Desk home">
           <img src={`${import.meta.env.BASE_URL}star.svg`} alt="" width="28" height="28" />
           <span>Stars Desk</span>
-          <span className="brandsub">synthetic data</span>
+          <span className="brandsub">Fictional plan</span>
         </a>
         <nav className="tabs" aria-label="Sections">
           {TABS.map((t) => (
             <a key={t.key} href={`#/${t.key}`} className={tab === t.key || ((tab === 'pilot' || tab === 'proof') && t.key === 'plan') ? 'tab on' : 'tab'} aria-current={tab === t.key ? 'page' : undefined}><span className="long">{t.label}</span><span className="short">{t.short}</span></a>
           ))}
         </nav>
-        <div className="planchip" title="Every member and claim on this desk is made up">
-          {data.plan.name} · synthetic · as of {dayLabel(data.plan.asOf)}, {data.plan.year}
-        </div>
       </header>
       <main>
         {tab === 'plan' && <Plan data={data} go={go} />}
@@ -71,6 +68,6 @@ export default function App() {
           ? <PharmacyPilotLink />
           : <a href="#/pilot">How a pilot would prove it</a>}
       </footer>
-    </div>
+    </div></ChartTooltips>
   );
 }

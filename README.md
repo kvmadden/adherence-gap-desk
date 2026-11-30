@@ -10,7 +10,7 @@ The margin is thin. In CMS's 2027 ratings, 385 of 567 Medicare Advantage drug co
 
 The members and claims are a synthetic plan of 6,000 members. No real member or claim data is used. Measure rules, weights and cut points come from the CMS 2027 Star Ratings Technical Notes, and real plan scores from CMS's public 2027 data tables ([docs/SOURCES.md](docs/SOURCES.md)).
 
-![The plan view: which measure is closest to the next star, and where the 6,000 members stand](docs/img/plan.png)
+![Diabetes adherence projection beside the CMS score distribution and the control for reaching the next star](docs/img/plan.png)
 
 ## What it does
 
@@ -23,7 +23,7 @@ The members and claims are a synthetic plan of 6,000 members. No real member or 
 
 ![Call list with one member's coverage, days to spare, barrier and fix](docs/img/call-list.png)
 
-![Pharmacy: who one store can reach at the counter, and the next 7 days of pickups](docs/img/pharmacy.png)
+![Sunrise Pharmacy’s refill calendar with October 2 selected and glimepiride first on the pickup list](docs/img/pharmacy.png)
 
 ## What's checked
 

@@ -1,6 +1,7 @@
 // The store view: one store's next 30 days of gap members at the counter, and how the whole synthetic plan
 // next meets a pharmacy. Synthetic data only.
 import React, { useEffect, useState } from 'react';
+import { ChartValues } from './ChartValues.jsx';
 import { dayLabel } from './format.js';
 import { REACH, n, dayFull, weekday } from './shared.js';
 
@@ -31,7 +32,7 @@ const COLS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 // One square per member, filled row by row in reach order.
 export function Units({ plan, cols, cell = 9, gap = 2, labels }) {
-  const order = REACH.flatMap((s) => Array(plan[s.key]).fill(s.tone));
+  const order = REACH.flatMap((s) => Array(plan[s.key]).fill(s));
   const rows = Math.ceil(order.length / cols);
   const step = cell + gap;
   const W = cols * step - gap;
@@ -48,8 +49,8 @@ export function Units({ plan, cols, cell = 9, gap = 2, labels }) {
   const LW = labels ? 300 : 0;
   return (
     <svg className={labels ? 'a-units wide' : 'a-units narrow'} viewBox={`0 0 ${W + LW} ${H + (labels ? 36 : 0)}`} role="img" aria-label={REACH.map((s) => `${plan[s.key]} ${s.label}`).join('. ')}>
-      {order.map((tone, i) => (
-        <rect key={i} x={(i % cols) * step} y={Math.floor(i / cols) * step} width={cell} height={cell} className={`u ${tone}`} />
+      {order.map((segment, i) => (
+        <rect key={i} x={(i % cols) * step} y={Math.floor(i / cols) * step} width={cell} height={cell} data-mark={segment.key} className={`u ${segment.tone}`} />
       ))}
       {labels && (
         <g className="a-anno">
@@ -149,7 +150,7 @@ export default function Pharmacy({ data, section }) {
     <div className="page store">
       <section className="a-open f-open" id={PHARMACY} tabIndex={-1} aria-labelledby="pharmacy-overview-title">
         <div className="a-copy">
-          <p className="a-kicker">{ph.store} <span>·</span> synthetic plan, October 1</p>
+          <p className="a-kicker">{ph.store}</p>
           <h1 id="pharmacy-overview-title">{ph.reach.counter} gap members have a refill due at this store in the next 30 days</h1>
           <p className="a-stand">Each one can be flagged before they arrive, so the gap gets raised at pickup.</p>
           <p className="a-why">Members come to the pharmacy on their own, at pickup, the drive-thru, a delivery, a call or the app, whatever plan they are in. The store gets paid only for closures the plan's own claims confirm.</p>
@@ -157,7 +158,7 @@ export default function Pharmacy({ data, section }) {
         </div>
         <figure className="a-fig f-cal">
           <figcaption>
-            <strong>Refills due at {ph.store} from members with an open gap, next 30 days</strong>
+            <strong>Refills due from members with an open gap in the 30 days starting {dayLabel(asOf)}</strong>
             <span>Darker days have more due. Pick a day this week to see who is coming in.</span>
             {picked && <span className="pickup-cue" role="status">{dayLabel(day)} pickups start with {picked.rows[0].drug}.</span>}
           </figcaption>
@@ -177,8 +178,13 @@ export default function Pharmacy({ data, section }) {
           <p>Each square is one member. Synthetic claims through September 30. A real plan can count this from its own claims.</p>
         </div>
         <figure className="a-fig">
-          <Units plan={ph.plan} cols={40} labels />
-          <Units plan={ph.plan} cols={34} />
+          <ChartValues label="Inspect pharmacy reach groups" items={REACH.map(group => ({
+            key: group.key, label: group.short,
+            text: n(ph.plan[group.key]) + ' of ' + n(ph.planMembersWithGaps) + ' synthetic members with an open gap.',
+          }))}>
+            <Units plan={ph.plan} cols={40} labels />
+            <Units plan={ph.plan} cols={34} />
+          </ChartValues>
           <ul className="a-narrowkey">
             {REACH.map((s) => (
               <li key={s.key} className={s.tone}><i /><span className="num">{n(ph.plan[s.key])}</span> {s.label}</li>
