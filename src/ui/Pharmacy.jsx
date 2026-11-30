@@ -1,10 +1,11 @@
 // The store view: one store's next 30 days of gap members at the counter, and how the whole synthetic plan
 // next meets a pharmacy. Synthetic data only.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { dayLabel } from './format.js';
 import { REACH, n, dayFull, weekday } from './shared.js';
 
-const PHARMACY_PILOT = '/pharmacy?section=pilot';
+const PHARMACY = '/pharmacy';
+const PHARMACY_PILOT = `${PHARMACY}?section=pilot`;
 
 export function PharmacyPilotLink() {
   return <a href={`#${PHARMACY_PILOT}`}>Pharmacy encounter pilot</a>;
@@ -99,25 +100,24 @@ export function Calendar({ month, week, day, setDay, asOf }) {
   );
 }
 
-export default function Pharmacy({ data }) {
+export default function Pharmacy({ data, section }) {
   const ph = data.pharmacy;
   const asOf = data.plan.asOf;
   const [day, setDay] = useState(ph.week[0]?.day);
   const picked = ph.week.find((w) => w.day === day);
-  const pilotHeading = useRef(null);
+  const targetId = section === 'pilot' ? PHARMACY_PILOT : PHARMACY;
   useEffect(() => {
-    // On direct entry, the fragment target only exists after the desk data loads.
-    if (window.location.hash === `#${PHARMACY_PILOT}`) {
-      pilotHeading.current.focus({ preventScroll: true });
-      pilotHeading.current.scrollIntoView();
-    }
-  }, []);
+    // The desk loads asynchronously on direct entry and stays mounted between sections.
+    const target = document.getElementById(targetId);
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+  }, [targetId]);
   return (
     <div className="page store">
-      <section className="a-open f-open">
+      <section className="a-open f-open" id={PHARMACY} tabIndex={-1} aria-labelledby="pharmacy-overview-title">
         <div className="a-copy">
           <p className="a-kicker">{ph.store} <span>·</span> synthetic plan, October 1</p>
-          <h1>{ph.reach.counter} gap members have a refill due at this store in the next 30 days</h1>
+          <h1 id="pharmacy-overview-title">{ph.reach.counter} gap members have a refill due at this store in the next 30 days</h1>
           <p className="a-stand">Each one can be flagged before they arrive, so the gap gets raised at pickup.</p>
           <p className="a-why">Members come to the pharmacy on their own, at pickup, the drive-thru, a delivery, a call or the app, whatever plan they are in. The store gets paid only for closures the plan's own claims confirm.</p>
           <div className="a-actions"><PharmacyPilotLink /></div>
@@ -165,7 +165,7 @@ export default function Pharmacy({ data }) {
       </section>
 
       <section className="a-deal">
-        <h2 id={PHARMACY_PILOT} ref={pilotHeading} tabIndex={-1}>Pharmacy encounter pilot</h2>
+        <h2 id={PHARMACY_PILOT} tabIndex={-1}>Pharmacy encounter pilot</h2>
         <p className="lede">In October, randomly assign members with an open adherence gap and a refill due at this store to two groups. Both receive the plan's usual outreach. Only the second group gets a pickup flag so the pharmacist can offer help at the counter.</p>
         <div className="a-cols">
           {PAYS.map((c) => (

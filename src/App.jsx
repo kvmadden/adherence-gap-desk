@@ -59,7 +59,7 @@ export default function App() {
         {tab === 'list' && <SaveList data={data} params={params} go={go} />}
         {tab === 'safety' && <Safety data={data} params={params} />}
         {tab === 'formulary' && <Formulary data={data} params={params} />}
-        {tab === 'pharmacy' && <Pharmacy data={data} />}
+        {tab === 'pharmacy' && <Pharmacy data={data} section={params.get('section')} />}
         {(tab === 'pilot' || tab === 'proof') && <Pilot data={data} />}
       </main>
       <footer className="foot">
