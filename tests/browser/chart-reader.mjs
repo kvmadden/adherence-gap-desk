@@ -1,0 +1,110 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright';
+import { preview } from 'vite';
+
+let browser, server, page, base;
+
+before(async () => {
+  base = process.env.STARS_READER_URL;
+  if (!base) {
+    server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false } });
+    base = server.resolvedUrls.local[0];
+  }
+  browser = await chromium.launch();
+  page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  page.setDefaultTimeout(5000);
+});
+
+after(async () => {
+  await browser?.close();
+  if (server) await new Promise(resolve => server.httpServer.close(resolve));
+});
+
+test('every scenario and measure mark has a keyboard equivalent, including the two score dots', async () => {
+  await page.goto(base + '#/plan');
+  await page.locator('.a-cut').waitFor();
+  await page.getByRole('button', { name: 'Reach the next cut' }).click();
+  const charts = page.locator('.chart-values');
+  assert.equal(await charts.count(), 7);
+  for (const chart of await charts.all()) {
+    const keys = await chart.locator('[data-mark]').evaluateAll(els => els.map(el => el.dataset.mark));
+    const options = await chart.locator('option').evaluateAll(els => els.map(el => el.value).filter(Boolean));
+    assert.deepEqual(new Set(keys), new Set(options));
+    assert(keys.length >= 20);
+  }
+  const picker = charts.first().getByRole('combobox');
+  await picker.focus();
+  await picker.press('s'); // Native select typeahead for Scenario.
+  const tip = page.getByRole('tooltip');
+  await tip.waitFor();
+  assert.match(await tip.innerText(), /Scenario/);
+  assert.equal(await picker.getAttribute('aria-describedby'), await tip.getAttribute('id'));
+  await picker.press('Escape');
+  await tip.waitFor({ state: 'hidden' });
+});
+
+test('a mobile member sheet contains focus and dismisses its chart before returning to the selected row', async () => {
+  await page.goto(base + '#/list');
+  const row = page.locator('button.row').first();
+  await row.tap();
+  const sheet = page.getByRole('dialog');
+  await sheet.waitFor();
+  assert.equal(await sheet.evaluate(el => el.matches(':modal') && el.contains(document.activeElement)), true);
+  const picker = sheet.getByRole('combobox').first();
+  await picker.scrollIntoViewIfNeeded();
+  await picker.focus();
+  await picker.press('ArrowDown');
+  await sheet.getByRole('tooltip').waitFor();
+  await picker.press('Escape');
+  await sheet.getByRole('tooltip').waitFor({ state: 'hidden' });
+  assert(await sheet.isVisible());
+  await picker.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+  assert.equal(await row.evaluate(el => document.activeElement === el), true);
+});
+
+test('the shared header has one synthetic label and no plan or store metadata across routes', async () => {
+  const data = await (await fetch(new URL('data/desk.json', base))).json();
+  assert.equal(/(?:store|pharmacy)[\s#:-]*\d{2,}/i.test(JSON.stringify(data)), false, 'Numeric store label in public data');
+  for (const route of ['plan', 'list', 'safety', 'formulary', 'pharmacy', 'pharmacy?section=pilot', 'pilot', 'proof']) {
+    await page.goto(base + '#/' + route);
+    const header = page.locator('header.top');
+    await header.waitFor();
+    assert.deepEqual(await header.locator(':scope > *').evaluateAll(els => els.map(el => el.tagName)), ['A', 'NAV']);
+    assert.equal(await header.locator('.brandsub').isVisible(), true);
+    assert.doesNotMatch(await header.innerText(), /as of|Harbor Senior|Sunrise|2026/);
+  }
+});
+
+test('edge bars expose concise counts and keep the histogram clear at 320 pixels', async () => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(base + '#/plan');
+  const plot = page.locator('.a-cut');
+  assert.match(await plot.getAttribute('aria-label'), /CMS 2027 scores for 561.*synthetic plan projects 89.7% by December 31/i);
+  const bar = plot.locator('[data-mark="bar-96"]');
+  await bar.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  await bar.hover();
+  const tip = page.getByRole('tooltip');
+  assert.equal(await tip.innerText(), '96% score\n8 of 561 plans in the 2027 CMS ratings.');
+  const bubble = await tip.boundingBox();
+  const chart = await plot.boundingBox();
+  assert(bubble.x >= 0 && bubble.x + bubble.width <= 320);
+  assert(bubble.y + bubble.height <= chart.y + 1 || bubble.y >= chart.y + chart.height - 1);
+});
+
+test('coverage names give drug and days, and each fax describes each category once', async () => {
+  await page.goto(base + '#/list');
+  await page.locator('button.row').first().tap();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('img', { name: /glipizide supply through Sep 30. 180 covered days. Refill by Oct 1/i }).waitFor();
+  await dialog.getByRole('button', { name: 'Back to list' }).click();
+  await page.goto(base + '#/safety');
+  const fax = page.getByRole('button', { name: 'Open safety fax for Dr. Gwen Alvarez, 6 patients' });
+  await fax.waitFor();
+  const labels = await fax.locator('.safety-issues > span').allTextContents();
+  assert.equal(labels.length, 3);
+  assert.deepEqual(labels.map(s => Number(s.split(' ')[0])).sort(), [1, 2, 3]);
+  assert(labels.some(s => s.includes('Opioid and benzodiazepine overlap')));
+  assert.equal(await fax.getAttribute('aria-describedby'), await fax.locator('.safety-issues').getAttribute('id'));
+});

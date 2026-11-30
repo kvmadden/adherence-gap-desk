@@ -1,6 +1,8 @@
 // The plan view: the measure closest to its next star, drawn against every real plan in CMS's 2027 ratings.
 import React, { useState } from 'react';
 import { starFor } from '../engine/measures.js';
+import { ChartValues } from './ChartValues.jsx';
+import { scoreValues } from './score-values.js';
 import { Stars, Track } from './bits.jsx';
 import { pointsToNextStar } from '../engine/market.js';
 import { n, savesLine } from './shared.js';
@@ -34,31 +36,43 @@ function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
   const bw = W / (hi - lo);
   const px = x(scenarioRate);
   const baselineX = x(m.rate);
+  const total = hist.reduce((sum, [, count]) => sum + count, 0);
+  const description = `${m.short} adherence. CMS 2027 scores for ${n(total)} Medicare Advantage drug plans. Scores rounded to whole percentages, shown from 78% to 98%. `
+    + (extra ? `Scenario with ${n(m.num + extra)} of ${n(m.den)} eligible members reaching 80% days covered, ${scenarioRate.toFixed(1)}% by December 31.`
+      : `The synthetic plan projects ${m.rate.toFixed(1)}% by December 31.`);
   return (
-    <svg className="a-cut" viewBox={`-8 0 ${W + 16} ${H}`} role="img" aria-label={`${hist.reduce((t, [, c]) => t + c, 0)} scored plans in the source, distribution shown from 78 to 98 percent, scenario score ${scenarioRate.toFixed(1)}%`}>
+    <ChartValues key={m.id} label={`Inspect ${m.short.toLowerCase()} scenario chart values`} items={scoreValues(m, bars, total, extra)}>
+    <svg className="a-cut" viewBox={`-8 0 ${W + 16} ${H}`} role="img" aria-label={description}>
       {m.cut.map((c, i) => (
-        <g key={c} className="cutline">
+        <g key={c} className="cutline" data-mark={`cut-${i}`}>
           <line x1={x(c - 0.5)} x2={x(c - 0.5)} y1={top - 8} y2={base} />
           <text x={x(c - 0.5) + 5} y={top - 12} className="lablong">{i + 2} stars</text>
           <text x={x(c - 0.5) + 5} y={top - 12} className="labshort">{i + 2}★</text>
         </g>
       ))}
-      {bars.map(([s, c]) => (
-        <rect key={s} x={x(s - 0.5) + 1.5} width={bw - 3} y={base - ((base - top - 24) * c) / most} height={((base - top - 24) * c) / most} className={s === Math.round(scenarioRate) ? 'b picked' : pointsToNextStar(m, s) === 1 ? 'b near' : 'b'} />
-      ))}
+      {bars.map(([score, count]) => {
+        const height = ((base - top - 24) * count) / most;
+        const left = x(score - 0.5) + 1.5;
+        const tone = score === Math.round(scenarioRate) ? 'b picked' : pointsToNextStar(m, score) === 1 ? 'b near' : 'b';
+        return <g key={score} data-mark={`bar-${score}`}>
+          <rect x={left} width={bw - 3} y={base - Math.max(24, height)} height={Math.max(24, height)} fill="transparent" />
+          <rect x={left} width={bw - 3} y={base - height} height={height} className={tone} />
+        </g>;
+      })}
       <line x1="0" x2={W} y1={base} y2={base} className="axis" />
       {[78, ...m.cut, 98].map((t, i) => {
         const at = i === 0 || i === m.cut.length + 1 ? t : t - 0.5;
         // Labels within a point and a half of this plan's dot step aside on narrow screens.
         return <text key={t} x={x(at)} y={base + 18} className={Math.abs(at - scenarioRate) < 1.5 ? 'tickl neardot' : 'tickl'}>{t}%</text>;
       })}
-      {extra > 0 && <circle className="baseline-dot" cx={baselineX} cy={base} r="5" />}
-      <g className="me" style={{transform: `translateX(${px}px)`}}>
+      {extra > 0 && <circle className="baseline-dot" data-mark="baseline" cx={baselineX} cy={base} r="5" />}
+      <g className="me" data-mark={extra ? "scenario" : "baseline"} style={{transform: `translateX(${px}px)`}}>
         <line x1={0} x2={0} y1={base} y2={top + 20} />
         <circle cx={0} cy={base} r="7" />
         <text x={-8} y={base + 44} textAnchor="end">{extra ? "Scenario" : "This plan"}, <tspan className="num">{scenarioRate.toFixed(1)}%</tspan></text>
       </g>
     </svg>
+    </ChartValues>
   );
 }
 
@@ -95,8 +109,8 @@ export default function Plan({ data, go }) {
         {h && hm && (
           <figure className="a-fig">
             <figcaption>
-              <strong>{h.label}: {n(hm.plans)} plans with a {h.short.toLowerCase()} score</strong>
-              <span>Scores from 78% to 98% shown. Gold is one point below a cut. Teal is the selected score.</span>
+              <strong>{h.label}: {n(hm.plans)} Medicare Advantage drug plans with a score</strong>
+              <span>CMS 2027 scores are rounded to whole percentages. Showing 78% to 98%. Gold is one point below a cut. Teal is the selected score.</span>
             </figcaption>
             <CutChart m={h} hist={hm.hist} scenarioRate={scenarioRate} extra={extra} />
             {h.toNext > 0 && <div className="cut-scenario">
@@ -115,7 +129,7 @@ export default function Plan({ data, go }) {
       <section className="a-multi">
         <div className="a-sechead">
           <h2>All six measures, if nothing changes</h2>
-          <p>Each strip is every real plan's score. Ticks are the 2027 cut points, the dot is this plan.</p>
+          <p>Each strip shows rounded scores for Medicare Advantage drug plans in the 2027 CMS ratings. Ticks mark the star cut points. The dot is the synthetic plan.</p>
         </div>
         <div className="a-grid">
           {[...data.measures, ...data.safetyMeasures].map((m) => {

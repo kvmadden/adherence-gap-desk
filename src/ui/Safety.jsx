@@ -20,6 +20,7 @@ const ASK = {
 const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const SEVERITY = { D12: 3, D13: 2, D11: 1 };
 const LABEL = { D11: 'Diabetes, no statin (SUPD)', D12: 'Opioid with benzo (COB)', D13: 'Two anticholinergics (Poly-ACH)' };
+const SHORT_ISSUE = { D11: 'Diabetes with no statin', D12: 'Opioid and benzodiazepine overlap', D13: 'Two anticholinergics' };
 const TONE = { D11: 'gold', D12: 'brick', D13: 'slate' };
 
 export default function Safety({ data }) {
@@ -54,11 +55,14 @@ export default function Safety({ data }) {
         <ol className="rows">
           {faxes.map((f, k) => (
             <li key={f.prescriber.id}>
-              <button className={k === i ? 'row on' : 'row'} onClick={() => setI(k)}>
+              <button className={k === i ? 'row on' : 'row'} aria-label={`Open safety fax for ${f.prescriber.name}, ${f.items.length} ${f.items.length === 1 ? 'patient' : 'patients'}${queued[f.prescriber.id] ? ', queued' : ''}`} aria-describedby={`issues-${f.prescriber.id}`} onClick={() => setI(k)}>
                 <span className="who">
                   <strong>{f.prescriber.name}</strong>
                   <span className="sub">{f.prescriber.practice}</span>
-                  <span className="dots">{['D12', 'D13', 'D11'].map((mid) => f.items.filter((it) => it.measure === mid).map((it, n) => <i key={mid + n} className={`sdot ${TONE[mid]}`} title={LABEL[mid]} />))}</span>
+                  <span className="safety-issues" id={`issues-${f.prescriber.id}`}>{data.safetyMeasures.map(m => {
+                    const count = f.items.filter(item => item.measure === m.id).length;
+                    return count > 0 && <span key={m.id}><i aria-hidden="true" className={`sdot ${TONE[m.id]}`} />{count} {SHORT_ISSUE[m.id]}</span>;
+                  })}</span>
                 </span>
                 <span className="when">
                   <span className="mono">{f.items.length}</span>
