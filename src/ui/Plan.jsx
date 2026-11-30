@@ -1,5 +1,6 @@
 // The plan view: the measure closest to its next star, drawn against every real plan in CMS's 2027 ratings.
-import React from 'react';
+import React, { useState } from 'react';
+import { starFor } from '../engine/measures.js';
 import { Stars, Track } from './bits.jsx';
 import { pointsToNextStar } from '../engine/market.js';
 import { n, savesLine } from './shared.js';
@@ -20,7 +21,7 @@ export const LANE_ROWS = [
   { key: 'lost', label: 'Below 80% for good this year', tone: 'muted' },
 ];
 
-function CutChart({ m, hist }) {
+function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
   const W = 640;
   const H = 300;
   const top = 48;
@@ -31,9 +32,10 @@ function CutChart({ m, hist }) {
   const bars = hist.filter(([s]) => s > lo && s < hi);
   const most = Math.max(...bars.map(([, c]) => c));
   const bw = W / (hi - lo);
-  const px = x(m.rate);
+  const px = x(scenarioRate);
+  const baselineX = x(m.rate);
   return (
-    <svg className="a-cut" viewBox={`-8 0 ${W + 16} ${H}`} role="img" aria-label={`${hist.reduce((t, [, c]) => t + c, 0)} real plans by score, with cut points and this plan's projected ${m.rate.toFixed(1)}%`}>
+    <svg className="a-cut" viewBox={`-8 0 ${W + 16} ${H}`} role="img" aria-label={`${hist.reduce((t, [, c]) => t + c, 0)} scored plans in the source, distribution shown from 78 to 98 percent, scenario score ${scenarioRate.toFixed(1)}%`}>
       {m.cut.map((c, i) => (
         <g key={c} className="cutline">
           <line x1={x(c - 0.5)} x2={x(c - 0.5)} y1={top - 8} y2={base} />
@@ -42,25 +44,30 @@ function CutChart({ m, hist }) {
         </g>
       ))}
       {bars.map(([s, c]) => (
-        <rect key={s} x={x(s - 0.5) + 1.5} width={bw - 3} y={base - ((base - top - 24) * c) / most} height={((base - top - 24) * c) / most} className={pointsToNextStar(m, s) === 1 ? 'b near' : 'b'} />
+        <rect key={s} x={x(s - 0.5) + 1.5} width={bw - 3} y={base - ((base - top - 24) * c) / most} height={((base - top - 24) * c) / most} className={s === Math.round(scenarioRate) ? 'b picked' : pointsToNextStar(m, s) === 1 ? 'b near' : 'b'} />
       ))}
       <line x1="0" x2={W} y1={base} y2={base} className="axis" />
       {[78, ...m.cut, 98].map((t, i) => {
         const at = i === 0 || i === m.cut.length + 1 ? t : t - 0.5;
         // Labels within a point and a half of this plan's dot step aside on narrow screens.
-        return <text key={t} x={x(at)} y={base + 18} className={Math.abs(at - m.rate) < 1.5 ? 'tickl neardot' : 'tickl'}>{t}%</text>;
+        return <text key={t} x={x(at)} y={base + 18} className={Math.abs(at - scenarioRate) < 1.5 ? 'tickl neardot' : 'tickl'}>{t}%</text>;
       })}
-      <g className="me">
-        <line x1={px} x2={px} y1={base} y2={top + 20} />
-        <circle cx={px} cy={base} r="6" />
-        <text x={px - 10} y={base + 44} textAnchor="end">This plan, projected <tspan className="num">{m.rate.toFixed(1)}%</tspan></text>
+      {extra > 0 && <circle className="baseline-dot" cx={baselineX} cy={base} r="5" />}
+      <g className="me" style={{transform: `translateX(${px}px)`}}>
+        <line x1={0} x2={0} y1={base} y2={top + 20} />
+        <circle cx={0} cy={base} r="7" />
+        <text x={-8} y={base + 44} textAnchor="end">{extra ? "Scenario" : "This plan"}, <tspan className="num">{scenarioRate.toFixed(1)}%</tspan></text>
       </g>
     </svg>
   );
 }
 
 export default function Plan({ data, go }) {
-  const h = headline(data.measures);
+  const [selected, setSelected] = useState(null);
+  const [extra, setExtra] = useState(0);
+  const h = data.measures.find(m => m.id === selected) || headline(data.measures);
+  const scenarioRate = h ? 100 * (h.num + extra) / h.den : 0;
+  const scenarioStars = h ? starFor(h, scenarioRate) : 0;
   const mk = data.market;
   const hm = h && mk?.measures[h.id];
   // Every bar is a share of all members, so lengths compare honestly.
@@ -70,8 +77,16 @@ export default function Plan({ data, go }) {
       <section className="a-open plan">
         <div className="a-copy">
           <p className="a-kicker">Part D Stars <span>·</span> October push <span>·</span> synthetic plan</p>
-          {h ? <h1>{h.short} is {h.toNext} saves from {h.star + 1} stars</h1> : <h1>Every adherence measure is at 5 stars</h1>}
+          {h ? <h1>{extra === 0 ? `${h.short} is ${h.toNext} saves from ${h.star + 1} stars` :
+            scenarioStars > h.star ? `${h.short} reaches ${scenarioStars} stars in this scenario` :
+            `${h.short} is ${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} from ${h.star + 1} stars`}</h1> : <h1>Every adherence measure is at 5 stars</h1>}
           {h && <p className="a-stand">This month's call list has {h.onList} {h.short.toLowerCase()} members who can still reach 80% by December 31.</p>}
+          {h && <div className="measure-controls">
+            <label htmlFor="plan-measure">Adherence measure</label>
+            <select id="plan-measure" value={h.id} onChange={event => { setSelected(event.target.value); setExtra(0); }}>
+              {data.measures.map(m => <option key={m.id} value={m.id}>{m.short}</option>)}
+            </select>
+          </div>}
           <div className="a-actions">
             <button className="a-primary" onClick={() => go('list', h ? { measure: h.id } : undefined)}>Open the call list</button>
             <a href="#/pilot">How a pilot would prove it</a>
@@ -81,11 +96,18 @@ export default function Plan({ data, go }) {
           <figure className="a-fig">
             <figcaption>
               <strong>{h.label}: {n(hm.plans)} plans with a {h.short.toLowerCase()} score</strong>
-              <span>Gold bars: one percentage point from the next cut point</span>
+              <span>Scores from 78% to 98% shown. Gold is one point below a cut. Teal is the selected score.</span>
             </figcaption>
-            <CutChart m={h} hist={hm.hist} />
+            <CutChart m={h} hist={hm.hist} scenarioRate={scenarioRate} extra={extra} />
+            {h.toNext > 0 && <div className="cut-scenario">
+              <label htmlFor="extra-members">Additional members reaching 80% days covered <output htmlFor="extra-members">+{extra}</output></label>
+              <input id="extra-members" type="range" min="0" max={h.toNext} value={extra} onChange={event => setExtra(Number(event.target.value))} />
+              <div className="cut-ends"><button type="button" aria-pressed={extra === 0} onClick={() => setExtra(0)}>Baseline</button><button type="button" aria-pressed={extra === h.toNext} onClick={() => setExtra(h.toNext)}>Reach the next cut</button></div>
+              <p role="status"><strong>{scenarioRate.toFixed(1)}% · {scenarioStars} stars</strong> with {n(h.num + extra)} of {n(h.den)} eligible members reaching the threshold.</p>
+              <p className="a-src">The slider changes the synthetic numerator. The eligible population stays fixed. An outreach call does not guarantee a refill.</p>
+            </div>}
             <p className="a-fact"><b>{mk.oneAway} of {mk.plans}</b> Medicare Advantage drug contracts had a rounded public score one percentage point below the next adherence cut point in CMS's 2027 ratings.</p>
-            <p className="a-src">Source: CMS 2027 Star Ratings data tables, MA-PD contracts. This plan's rate is synthetic, projected to December 31.</p>
+            <p className="a-src">Real bars and cut points from the <a href={mk.source.page}>CMS 2027 Star Ratings tables</a>. The baseline dot is this synthetic plan’s December 31 projection.</p>
           </figure>
         )}
       </section>

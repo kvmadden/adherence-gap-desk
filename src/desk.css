@@ -192,3 +192,26 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
   .c-n { font-size: 17px; }
   .c-calhead span { padding: 0 2px 6px; font-size: 11px; }
 }
+
+/* The selected rate stays in front of its public comparison distribution. */
+.measure-controls { display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 }
+.measure-controls label,.cut-scenario label { font-weight:600 }
+.measure-controls select,.cut-ends button { min-height:44px;padding:8px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--radius);font:inherit }
+.cut-scenario { margin:12px 0 16px;padding:12px 0;border-block:1px solid var(--line) }
+.cut-scenario label { display:flex;justify-content:space-between;align-items:center;gap:12px }
+.cut-scenario output { min-width:48px;text-align:right;font-variant-numeric:tabular-nums;color:var(--teal) }
+.cut-scenario input { cursor:pointer;width:100%;min-height:44px;margin:0;accent-color:var(--teal) }
+.cut-ends { display:flex;justify-content:space-between;gap:8px;margin-bottom:12px }
+.cut-ends button { cursor:pointer;font-size:14px;transition:border-color .2s,background-color .2s }
+.cut-ends button[aria-pressed=true] { color:var(--teal);border-color:var(--teal);background:var(--teal-soft);font-weight:600 }
+.cut-scenario p { margin:8px 0 }
+.a-cut .b.picked { fill:var(--teal);stroke:var(--ink);stroke-width:1 }
+.a-cut .me { transition:transform .28s ease-out }
+.a-cut .me circle,.a-cut .me text { fill:var(--teal) }
+.a-cut .me line { stroke:var(--teal);stroke-width:2.5 }
+.a-cut .baseline-dot { fill:var(--surface);stroke:var(--ink);stroke-width:2 }
+.a-cut .b { transition:y .28s,height .28s,fill .18s }
+.measure-controls select:focus-visible,.cut-scenario :focus-visible { outline:2px solid var(--teal);outline-offset:3px }
+@media(hover:hover) { .cut-ends button:hover { border-color:var(--teal) } }
+@media(min-width:900px) and (min-height:700px) and (prefers-reduced-motion:no-preference) { html:has(.a-page) { scroll-snap-type:y proximity;scroll-padding-top:64px } .a-page>section { scroll-snap-align:start } }
+@media(prefers-reduced-motion:reduce) { .a-cut .me,.a-cut .b,.cut-ends button { transition:none } }
