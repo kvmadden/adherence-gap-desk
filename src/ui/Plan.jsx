@@ -65,7 +65,7 @@ function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
 export default function Plan({ data, go }) {
   const [selected, setSelected] = useState(null);
   const [extra, setExtra] = useState(0);
-  const h = data.measures.find(m => m.id === selected) || headline(data.measures);
+  const h = data.measures.find(m => m.id === selected) || headline(data.measures) || data.measures[0];
   const scenarioRate = h ? 100 * (h.num + extra) / h.den : 0;
   const scenarioStars = h ? starFor(h, scenarioRate) : 0;
   const mk = data.market;
@@ -77,9 +77,9 @@ export default function Plan({ data, go }) {
       <section className="a-open plan">
         <div className="a-copy">
           <p className="a-kicker">Part D Stars <span>·</span> October push <span>·</span> synthetic plan</p>
-          {h ? <h1>{extra === 0 ? `${h.short} is ${h.toNext} saves from ${h.star + 1} stars` :
+          {h ? <h1>{h.star === 5 ? `${h.short} is already at 5 stars` : extra === 0 ? `${h.short} is ${h.toNext} saves from ${h.star + 1} stars` :
             scenarioStars > h.star ? `${h.short} reaches ${scenarioStars} stars in this scenario` :
-            `${h.short} is ${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} from ${h.star + 1} stars`}</h1> : <h1>Every adherence measure is at 5 stars</h1>}
+            `${h.short} is ${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} from ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
           {h && <p className="a-stand">This month's call list has {h.onList} {h.short.toLowerCase()} members who can still reach 80% by December 31.</p>}
           {h && <div className="measure-controls">
             <label htmlFor="plan-measure">Adherence measure</label>
