@@ -16,8 +16,8 @@ export const DESK_BELIEFS = {
 };
 
 export const FIX_TEXT = {
-  ninety: { label: 'Move to 90 days with auto-refill', effect: 'ninety' },
-  steady: { label: 'Set up auto-refill', effect: 'steady' },
+  ninety: { label: 'Ask whether 30 or 90 days works better. Offer auto-refill if wanted.', effect: 'ninety' },
+  steady: { label: 'Ask whether the member wants auto-refill', effect: 'steady' },
   sync: { label: 'Sync refills at one pharmacy', effect: 'steady' },
   costfix: { label: 'Lower-cost option and cost help', effect: 'costfix' },
   restart: { label: 'Clinical call about side effects', effect: 'restart' },

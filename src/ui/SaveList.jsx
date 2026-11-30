@@ -3,8 +3,8 @@ import { CoverageStrip, Chip } from './bits.jsx';
 import { dayLabel, pct, BARRIER_LABEL, LANES, firstName } from './format.js';
 
 const SCRIPT = {
-  ninety: 'Offer a 90-day supply with auto-refill. If the prescription is written for 30 days, ask the prescriber for 90.',
-  steady: 'Set up auto-refill at the pharmacy they use most.',
+  ninety: 'If the member wants 90 days and the prescription is for 30, ask the prescriber for a new prescription.',
+  steady: 'Ask whether the member wants auto-refill at the pharmacy they use most.',
   sync: 'Move refills to one pharmacy and line the dates up so everything is ready on one trip.',
   costfix: 'Ask about cost first. Offer to ask the prescriber about a lower-tier option suited to the indication, and check for Extra Help.',
   restart: 'Ask how the medicine went. If side effects stopped it, offer to contact the prescriber about another option.',

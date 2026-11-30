@@ -91,11 +91,12 @@ export default function Plan({ data, go }) {
     <div className="page a-page">
       <section className="a-open plan">
         <div className="a-copy">
-          <p className="a-kicker">Part D Stars <span>·</span> October push <span>·</span> synthetic plan</p>
-          {h ? <h1>{h.star === 5 ? `${h.short} is already at 5 stars` : extra === 0 ? `${h.short} is ${h.toNext} saves from ${h.star + 1} stars` :
-            scenarioStars > h.star ? `${h.short} reaches ${scenarioStars} stars in this scenario` :
-            `${h.short} is ${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} from ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
-          {h && <p className="a-stand">This month's call list has {h.onList} {h.short.toLowerCase()} members who can still reach 80% by December 31.</p>}
+          <p className="a-kicker">Fictional plan <span>·</span> December 31 projection</p>
+          {h ? <h1>{h.star === 5 ? `${h.short} is already at 5 stars` :
+            scenarioStars > h.star ? `${h.short} adherence reaches ${scenarioStars} stars in this scenario` :
+            `${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} would put ${h.short.toLowerCase()} adherence at ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
+          {h && <p className="a-stand">The score is the share of eligible members whose refills cover at least 80% of their treatment days by December 31.</p>}
+          {h && <p className="a-why">This month’s call list includes {n(h.onList)} members who could still reach that mark. At <a href="#/pharmacy">the next pickup</a>, a pharmacist could ask whether a longer refill would help. A pilot would check the next claim and year-end coverage.</p>}
           {h && <div className="measure-controls">
             <label htmlFor="plan-measure">Adherence measure</label>
             <select id="plan-measure" value={h.id} onChange={event => { setSelected(event.target.value); setExtra(0); }}>
@@ -104,7 +105,7 @@ export default function Plan({ data, go }) {
           </div>}
           <div className="a-actions">
             <button className="a-primary" onClick={() => go('list', h ? { measure: h.id } : undefined)}>Open the call list</button>
-            <a href="#/pilot">How a pilot would prove it</a>
+            <a href="#/pilot">See the call pilot design</a>
           </div>
         </div>
         {h && hm && (
@@ -128,7 +129,7 @@ export default function Plan({ data, go }) {
             </div>}
             <p className="market-fact">
               <strong>{mk.oneAway} of {mk.plans}</strong>
-              <span>Medicare Advantage drug contracts scored one percentage point below the next adherence cut in the 2027 CMS ratings.</span>
+              <span>Medicare Advantage drug contracts with published refill scores were one percentage point below the next star on at least one of three adherence measures in CMS’s 2027 ratings. The same point takes more members in a larger eligible group.</span>
             </p>
           </figure>
         )}

@@ -15,7 +15,7 @@ export function counterAction(gap) {
     if (gap.lane === 'new-start') return 'Ask how the first fill went';
     return FIX_TEXT[gap.fix]?.label || 'Ask what makes refills hard';
   }
-  if (gap.measure === 'D11') return 'Ask about a statin, then request one from the prescriber';
+  if (gap.measure === 'D11') return 'Ask if the member wants their prescriber to review whether a statin is appropriate.';
   return 'Safety fax to the prescriber';
 }
 

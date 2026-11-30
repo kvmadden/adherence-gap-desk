@@ -21,5 +21,5 @@ export const savesLine = (m, safety) => {
   const next = m.star + 1;
   if (safety && !m.higherIsBetter) return `${m.toNext} fewer members to reach ${next} stars`;
   if (safety) return `${m.toNext} more members to reach ${next} stars`;
-  return `${m.toNext} saves to ${next} stars`;
+  return `${m.toNext} more ${m.toNext === 1 ? 'member' : 'members'} at 80% coverage for ${next} stars`;
 };
