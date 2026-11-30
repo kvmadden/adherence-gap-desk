@@ -97,3 +97,16 @@ export function storeView({ members, analyses, safetyByMember, asOf }) {
     counter: counter.map((r) => ({ ...r, actions: r.gaps.map((g) => ({ measure: g.measure, label: GAP_LABEL[g.measure], lane: g.lane, action: counterAction(g) })) })),
   };
 }
+
+// The first week's selectable days include the full roster in counter order.
+export function pickupCalendar(counter, asOf) {
+  const week = [];
+  const month = [];
+  for (let day = asOf; day < asOf + COUNTER_DAYS; day++) {
+    const rows = counter.filter((row) => row.next === day);
+    const count = rows.length;
+    month.push({ day, count });
+    if (day < asOf + 7 && count) week.push({ day, count, rows });
+  }
+  return { week, month };
+}

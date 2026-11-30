@@ -3,9 +3,9 @@ import React from 'react';
 // How a plan would prove the desk works. No outcome claim is made before a pilot.
 const CARDS = [
   {
-    title: 'Logged on every call',
-    lines: ['Reached or not', 'Barrier the pharmacist found', 'Fix offered and accepted', 'Follow-up date'],
-    note: 'The Log call outcome button on the call list captures these.',
+    title: 'What the demo logs',
+    lines: ['Call outcome, including whether a reached member agreed to a fix', 'Barrier found when the pharmacist reaches the member'],
+    note: 'The demo clears the log on refresh. The pilot would keep each call record and add the specific fix offered and the follow-up date.',
   },
   {
     title: 'What it answers',

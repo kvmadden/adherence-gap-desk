@@ -94,14 +94,13 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .a-pickups th strong { display: block; font-family: var(--serif); font-size: 19px; font-weight: 600; }
 .a-pickups th span, .a-pickups td p span { display: block; color: var(--muted); font-size: 13px; }
 .a-pickups td p { margin: 0 0 8px; }
-.a-pickups tfoot td { color: var(--muted); font-size: 14px; }
 .a-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
 .a-cols > div { border-top: 2px solid var(--ink); padding-top: 12px; }
 .a-cols h3 { font-family: var(--serif); font-size: 20px; margin: 0 0 8px; }
 .a-cols ul, .a-lanes ul { list-style: none; margin: 0; padding: 0; }
 .a-cols li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .a-deal > h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 24px; }
-.store .f-open, .store .a-deal > h2 { scroll-margin-top: 8rem; }
+.store .f-open, .store .f-day, .store .a-deal > h2 { scroll-margin-top: 8rem; }
 .a-more { margin-top: 32px; }
 .a-more summary { font-family: var(--serif); font-size: 20px; font-weight: 600; min-height: 44px; text-wrap: balance; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
 .a-more summary::-webkit-details-marker { display: none; }
@@ -186,7 +185,9 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .f-open { align-items: center; }
 .f-open h1 { text-wrap: balance; }
 .f-day { padding-top: 32px; }
+.pickup-shortcut { display: none; }
 @media (max-width: 860px) {
+  .pickup-shortcut { display: block; padding-inline: 0; text-align: left; }
   .c-cell { min-height: 50px; padding: 4px; }
   .c-date { font-size: 9px; }
   .c-n { font-size: 17px; }
