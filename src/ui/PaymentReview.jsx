@@ -105,7 +105,7 @@ export default function PaymentReview({ data, pickup, selectedId }) {
     <header className="review-intro">
       <p className="a-kicker">Fictional plan · Illustrative October invoice</p>
       <h1 ref={heading} tabIndex={-1}>Pickup payment review</h1>
-      <p>A fee requires a documented pharmacy service and a qualifying refill. Trace each proposed charge to the pharmacist’s entry and the settled claim.</p>
+      <p>A qualifying settled fill closes the agreed refill gap. Before paying a fee, the plan also checks the pharmacist’s signed record of the service.</p>
     </header>
     <div className="review-spread">
       <div>
