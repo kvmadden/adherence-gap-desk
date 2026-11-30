@@ -4,7 +4,7 @@ import SaveList from './ui/SaveList.jsx';
 import Safety from './ui/Safety.jsx';
 import Formulary from './ui/Formulary.jsx';
 import Pilot from './ui/Pilot.jsx';
-import Pharmacy from './ui/Pharmacy.jsx';
+import Pharmacy, { PharmacyPilotLink } from './ui/Pharmacy.jsx';
 import { dayLabel } from './ui/format.js';
 
 const TABS = [
@@ -67,7 +67,9 @@ export default function App() {
           <p>Independent portfolio work by Kevin Madden. Not affiliated with or sponsored by any employer. Built on personal time and equipment, using only public or synthetic data.</p>
           <p>Measure rules, cut points and real plan scores from CMS's 2027 Star Ratings.</p>
         </div>
-        <a href="#/pilot">How a pilot would prove it</a>
+        {tab === 'pharmacy'
+          ? <PharmacyPilotLink />
+          : <a href="#/pilot">How a pilot would prove it</a>}
       </footer>
     </div>
   );

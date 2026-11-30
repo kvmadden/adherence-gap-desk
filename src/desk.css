@@ -101,6 +101,7 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .a-cols ul, .a-lanes ul { list-style: none; margin: 0; padding: 0; }
 .a-cols li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .a-deal > h2 { font-family: var(--serif); font-size: 30px; margin: 0 0 24px; }
+.a-deal > h2[id] { scroll-margin-top: 8rem; }
 .a-more { margin-top: 32px; }
 .a-more summary { font-family: var(--serif); font-size: 20px; font-weight: 600; min-height: 44px; text-wrap: balance; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
 .a-more summary::-webkit-details-marker { display: none; }
