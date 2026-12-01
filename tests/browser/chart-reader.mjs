@@ -229,8 +229,8 @@ test('both plan entries lead to the pickup questions and their separate claims c
     assert.match(await opening.locator('.a-stand').innerText(), /eligible members.*refills cover at least 80%.*December 31/i);
     assert.match(await opening.locator('.a-why').innerText(), /would pay pharmacies when later claims confirm a refill gap closed.*usual outreach/);
     assert.match(await opening.locator('.market-fact').innerText(), /385 of 567\s+contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure/);
-    await opening.getByRole('link', { name: 'Full pickup schedule' }).click();
-    await page.locator('#pharmacy-overview-title').waitFor();
+    await opening.getByRole('link', { name: 'Open Thomas’s pickup' }).click();
+    await page.getByRole('heading', { name: 'Thomas Brannigan’s pickup' }).waitFor();
   }
   await page.goto(base + '#/pharmacy');
   await page.getByRole('button', { name: /^Oct 2:/ }).tap();
@@ -256,7 +256,7 @@ test('Plan and Pharmacy keep distinct tab titles and a shared, app-level preview
   const image = await page.request.get(new URL(share.pathname, base).href);
   assert.equal(image.status(), 200);
   assert.match(image.headers()['content-type'], /image\/png/);
-  await page.locator('.a-actions a[href="#/pharmacy"]').click();
+  await page.locator('.tabs a[href="#/pharmacy"]').click();
   await page.locator('#pharmacy-overview-title').waitFor();
   assert.equal(await page.title(), 'Stars Desk · Pharmacy');
   await page.locator('.a-actions a[href="#/pharmacy?section=pilot"]').click();
@@ -302,10 +302,14 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   assert.match(await encounter.innerText(), /Oct 2/);
   assert.match(await encounter.innerText(), /glimepiride/i);
   const choices = encounter.getByRole('radio');
-  assert.equal(await choices.count(), 2);
+  assert.equal(await choices.count(), 4);
   assert.equal(await encounter.locator(':checked').count(), 0);
-  await choices.last().check();
+  await choices.nth(1).check();
   assert.match(await encounter.getByRole('status').innerText(), /request a 90-day prescription/i);
+  await choices.nth(2).check();
+  assert.match(await encounter.getByRole('status').innerText(), /auto-refill on his current 30-day schedule/i);
+  await choices.nth(3).check();
+  assert.match(await encounter.getByRole('status').innerText(), /mail order.*90-day prescription/i);
   await choices.first().check();
   assert.match(await encounter.getByRole('status').innerText(), /keep.*30-day/i);
   assert.match(await encounter.locator('header').innerText(), /due for glimepiride today.*earlier fills left days without supply/is);
@@ -473,23 +477,19 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
   } finally { await p.close(); }
 });
 
-test('the showcase opens on Thomas’s pickup with the plan-pays line in a full 1600 by 1000 frame', async () => {
-  const p = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
-  try {
-    await p.goto(base + '?showcase=1');
-    await p.waitForFunction(() => document.documentElement.dataset.showcaseReady === '1', null, { timeout: 8000 });
-    assert.match(await p.getByRole('heading', { level: 1 }).innerText(), /Thomas Brannigan’s pickup/);
-    const pays = p.locator('.pickup-payment p').first();
-    assert.match(await pays.innerText(), /plan would pay the pharmacy only when later claims show the agreed refill gap closed/);
-    const fit = await p.evaluate(() => {
-      const box = el => document.querySelector(el).getBoundingClientRect();
-      return { scroll: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth,
-        pays: box('.pickup-payment').bottom, record: box('.pickup-record').bottom, foot: getComputedStyle(document.querySelector('.foot')).display };
-    });
-    assert.equal(fit.scroll, 1000);
-    assert.equal(fit.width, 1600);
-    assert(fit.pays <= 1000 && fit.record <= 1000);
-    assert.equal(fit.foot, 'none');
-    assert(await p.getByRole('radio', { name: /90 days/ }).isChecked());
-  } finally { await p.close(); }
+test('the showcase is Thomas’s pickup question with four answers and one plan-pays line, with no scroll', async () => {
+  for (const [width, height] of [[1600, 1000], [1440, 900], [390, 844]]) {
+    const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: width < 500 });
+    try {
+      await p.goto(base + '?showcase=1');
+      await p.waitForFunction(() => document.documentElement.dataset.showcaseReady === '1', null, { timeout: 8000 });
+      assert.match(await p.getByRole('heading', { level: 1 }).innerText(), /Thomas Brannigan’s pickup/);
+      assert.equal(await p.getByRole('radio').count(), 4);
+      assert.equal(await p.locator(':checked').count(), 0);
+      assert.equal(await p.locator('.pickup-pays').innerText(), 'The plan would pay the pharmacy only when later claims show the agreed refill gap closed.');
+      assert.equal(await p.locator('.pickup-record, .pickup-payment').count(), 0);
+      const size = await p.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth }));
+      assert.deepEqual(size, { h: height, w: width }, `${width}x${height} must not scroll`);
+    } finally { await p.close(); }
+  }
 });

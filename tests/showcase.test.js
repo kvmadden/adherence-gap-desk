@@ -31,19 +31,22 @@ describe('showcase', () => {
     expect(isShowcase('?showcase=0')).toBe(false);
   });
 
-  it('renders Thomas’s pickup with the plan-pays line, the 90-day answer and the open record', () => {
+  it('renders Thomas’s pickup question, four answers and the one-line plan-pays note only', () => {
     const html = render(true);
     expect(html).toContain('Thomas Brannigan’s pickup');
-    expect(html).toContain('The plan would pay the pharmacy only when later claims show the agreed refill gap closed.');
-    expect(html).toMatch(/<input type="radio" name="supply" checked=""\/>“Could you ask for 90 days\?”/);
-    expect(html).toMatch(/<details class="pickup-record" open="">/);
-    expect(html).toContain('Log pickup conversation');
+    expect(html).toContain('<p class="pickup-pays">The plan would pay the pharmacy only when later claims show the agreed refill gap closed.</p>');
+    expect(html.match(/type="radio"/g)).toHaveLength(4);
+    for (const answer of ['keep 30 days', 'ask for 90 days', 'refill it automatically', 'come by mail']) expect(html).toContain(answer);
+    expect(html).not.toContain('checked=""');
+    expect(html).not.toContain('pickup-record');
+    expect(html).not.toContain('What would the plan pay for?');
   });
 
-  it('leaves the normal pickup unanswered with the record closed', () => {
+  it('keeps the full pickup page outside the showcase', () => {
     const html = render(false);
     expect(html).toContain('Thomas Brannigan’s pickup');
-    expect(html).not.toContain('checked=""');
+    expect(html).toContain('What would the plan pay for?');
     expect(html).toMatch(/<details class="pickup-record">/);
+    expect(html.match(/type="radio"/g)).toHaveLength(4);
   });
 });

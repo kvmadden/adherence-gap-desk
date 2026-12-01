@@ -89,6 +89,15 @@ export default function Plan({ data, go, pickup }) {
   const hm = h && mk?.measures[h.id];
   // Every bar is a share of all members, so lengths compare honestly.
   const max = data.plan.members;
+  // The measure picker sits with the chart it changes. Without market data it stays under the copy.
+  const measurePicker = h && (
+    <div className="measure-controls">
+      <label htmlFor="plan-measure">Adherence measure</label>
+      <select id="plan-measure" value={h.id} onChange={event => { setSelected(event.target.value); setExtra(0); }}>
+        {data.measures.map(m => <option key={m.id} value={m.id}>{m.short}</option>)}
+      </select>
+    </div>
+  );
   return (
     <div className="page a-page">
       <section className="a-open plan">
@@ -100,17 +109,7 @@ export default function Plan({ data, go, pickup }) {
           {h && <p className="a-stand">Eligible members count when refills cover at least 80% of their treatment days by December 31.</p>}
           {pickup && <div className="a-actions pickup-entry"><PickupLink className="a-primary" row={pickup} /><PaymentReviewLink /></div>}
           {h && <p className="a-why">Refill measures count triple for most Medicare Advantage drug contracts and can affect bonus eligibility. In a pilot, the plan would pay pharmacies when later claims confirm a refill gap closed and compare year-end adherence with usual outreach.</p>}
-          {h && <div className="measure-controls">
-            <label htmlFor="plan-measure">Adherence measure</label>
-            <select id="plan-measure" value={h.id} onChange={event => { setSelected(event.target.value); setExtra(0); }}>
-              {data.measures.map(m => <option key={m.id} value={m.id}>{m.short}</option>)}
-            </select>
-          </div>}
-          <div className="a-actions">
-            <a href={h ? `#/list?measure=${h.id}` : '#/list'}>Open the call list</a>
-            <a href="#/pharmacy">Full pickup schedule</a>
-            <a href="#/pilot">See the call pilot design</a>
-          </div>
+          {!hm && measurePicker}
         </div>
         {h && hm && (
           <figure className="a-fig">
@@ -123,6 +122,7 @@ export default function Plan({ data, go, pickup }) {
                 {extra > 0 && <li><i className="baseline-key" aria-hidden="true" />Baseline projection</li>}
               </ul>
             </figcaption>
+            {measurePicker}
             <CutChart m={h} hist={hm.hist} scenarioRate={scenarioRate} extra={extra} />
             {h.toNext > 0 && <details className="cut-scenario" key={h.id} onToggle={event => { if (!event.currentTarget.open) setExtra(0); }}>
               <summary><span className="chev" aria-hidden="true" />What if more members reach 80%?</summary>
@@ -130,8 +130,8 @@ export default function Plan({ data, go, pickup }) {
               <input id="extra-members" type="range" min="0" max={h.toNext} value={extra} onChange={event => setExtra(Number(event.target.value))} />
               <div className="cut-ends"><button type="button" aria-pressed={extra === 0} onClick={() => setExtra(0)}>Baseline</button><button type="button" aria-pressed={extra === h.toNext} onClick={() => setExtra(h.toNext)}>Reach the next cut</button></div>
               <p role="status"><strong>{scenarioRate.toFixed(1)}% · {scenarioStars} stars</strong> with {n(h.num + extra)} of {n(h.den)} eligible members reaching the threshold.</p>
+              <p className="a-src">This month’s call list includes {n(h.onList)} members who could still reach 80%. At pickup, the pharmacist can ask whether a longer supply would help.</p>
             </details>}
-            {h.toNext > 0 && <p className="a-src">This month’s call list includes {n(h.onList)} members who could still reach 80%. At pickup, the pharmacist can ask whether a longer supply would help.</p>}
           </figure>
         )}
         {h && hm && (
