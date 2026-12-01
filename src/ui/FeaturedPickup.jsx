@@ -2,9 +2,10 @@ import PaymentReviewLink from './PaymentReviewLink.jsx';
 import React, { useEffect, useRef } from 'react';
 import PickupDocumentation from './PickupDocumentation.jsx';
 import { dayLabel, firstName } from './format.js';
+import { markShowcaseReady } from './showcase.js';
 
 const FEATURED_MEMBER = 'M-22666';
-const PICKUP_HREF = `#/pharmacy?pickup=${FEATURED_MEMBER}`;
+export const PICKUP_HREF = `#/pharmacy?pickup=${FEATURED_MEMBER}`;
 
 export function featuredPickup(pharmacy) {
   for (const day of pharmacy?.week || []) {
@@ -18,7 +19,7 @@ export function PickupLink({ row, className }) {
   return <a className={className} href={PICKUP_HREF}>Open {firstName(row.name)}’s pickup</a>;
 }
 
-export function PickupEncounter({ row, member, store, plan }) {
+export function PickupEncounter({ row, member, store, plan, showcase = false }) {
   const heading = useRef(null);
   const name = firstName(row.name);
   const history = member?.measures.find(m => m.drug === row.drug);
@@ -29,6 +30,7 @@ export function PickupEncounter({ row, member, store, plan }) {
     heading.current.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, []);
+  useEffect(() => (showcase ? markShowcaseReady() : undefined), [showcase]);
   return (
     <article className="page pickup-encounter">
       <header className="a-copy">
@@ -37,22 +39,25 @@ export function PickupEncounter({ row, member, store, plan }) {
         <p className="a-stand">{name} is due for {row.drug} today.{earlierGap && ' Earlier fills left days without supply.'}</p>
       </header>
       <div className="pickup-columns">
-        <PickupDocumentation row={row} history={history} plan={plan} />
-        <section className="pickup-payment">
-          <h2>What would the plan pay for?</h2>
-          <p>The plan would pay the pharmacy only when later claims show the agreed refill gap closed. It would check the fill date and days supplied.</p>
-          <p>The pilot would compare pickup help with usual outreach and count how many members in each group have refills covering at least 80% of their treatment days by December 31.</p>
-          <p>Annual refill measures count triple for most Medicare Advantage drug contracts. The overall rating determines bonus eligibility. A single refill earns no quality bonus.</p>
-          <div className="a-actions"><PaymentReviewLink gapId={row.id} /><a href="#/pharmacy?section=pilot">Read the pickup pilot terms</a></div>
-        </section>
+        <PickupDocumentation row={row} history={history} plan={plan} showcase={showcase} />
+        <div className="pickup-side">
+          <p className="pickup-pays">The plan would pay the pharmacy only when later claims show the agreed refill gap closed.</p>
+          <details className="pickup-more pickup-payment">
+            <summary><span className="chev" aria-hidden="true" />What would the plan pay for?</summary>
+            <p>It would check the fill date and days supplied.</p>
+            <p>The pilot would compare pickup help with usual outreach and count how many members in each group have refills covering at least 80% of their treatment days by December 31.</p>
+            <p>Annual refill measures count triple for most Medicare Advantage drug contracts. The overall rating determines bonus eligibility. A single refill earns no quality bonus.</p>
+            <div className="a-actions"><PaymentReviewLink gapId={row.id} /><a href="#/pharmacy?section=pilot">Read the pickup pilot terms</a></div>
+          </details>
+          <details className="pickup-more pickup-record">
+            <summary><span className="chev" aria-hidden="true" />View the pickup record</summary>
+            <p><strong>Imported claims through {dayLabel(plan.asOf - 1)}</strong></p>
+            {lastFill && <p>Last {row.drug} fill on {dayLabel(lastFill[0])} for {lastFill[1]} days. The diabetes adherence record shows {history.covered} covered days through the last claims update.</p>}
+            {statin && <p><strong>{statin.label}.</strong> {statin.action}</p>}
+          </details>
+          <a className="pickup-schedule" href="#/pharmacy">Full pickup schedule</a>
+        </div>
       </div>
-      <details className="pickup-record">
-        <summary>View the pickup record</summary>
-        <p><strong>Imported claims through {dayLabel(plan.asOf - 1)}</strong></p>
-        {lastFill && <p>Last {row.drug} fill on {dayLabel(lastFill[0])} for {lastFill[1]} days. The diabetes adherence record shows {history.covered} covered days through the last claims update.</p>}
-        {statin && <p><strong>{statin.label}.</strong> {statin.action}</p>}
-      </details>
-      <a className="pickup-schedule" href="#/pharmacy">Full pickup schedule</a>
     </article>
   );
 }

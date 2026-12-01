@@ -16,6 +16,12 @@ before(async () => {
   page.setDefaultTimeout(5000);
 });
 
+// The what-if starts collapsed. Hash navigation can keep it open between tests, so open it only when closed.
+async function openWhatIf() {
+  const what = page.locator('details.cut-scenario');
+  if (!(await what.evaluate(el => el.open))) await what.locator('summary').click();
+}
+
 after(async () => {
   await browser?.close();
   if (server) await new Promise(resolve => server.httpServer.close(resolve));
@@ -24,6 +30,7 @@ after(async () => {
 test('every scenario and measure mark has a keyboard equivalent, including the two score dots', async () => {
   await page.goto(base + '#/plan');
   await page.locator('.a-cut').waitFor();
+  await openWhatIf();
   await page.getByRole('button', { name: 'Reach the next cut' }).click();
   const charts = page.locator('.chart-values');
   assert.equal(await charts.count(), 7);
@@ -82,7 +89,7 @@ test('edge bars expose concise counts and keep the histogram clear at 320 pixels
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(base + '#/plan');
   const plot = page.locator('.a-cut');
-  assert.match(await plot.getAttribute('aria-label'), /CMS 2027 scores for 561 contracts rated as Medicare Advantage drug plans.*synthetic plan projects 89.7% by December 31/i);
+  assert.match(await plot.getAttribute('aria-label'), /CMS 2027 scores for 561 contracts rated as Medicare Advantage drug plans and scored on this measure.*synthetic plan projects 89.7% by December 31/i);
   const bar = plot.locator('[data-mark="bar-96"]');
   await bar.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await bar.hover();
@@ -114,6 +121,7 @@ test('the enlarged scenario label clears all axis ticks', async () => {
   await page.setViewportSize({ width: 720, height: 450 });
   await page.goto(base + '#/plan');
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await openWhatIf();
   await page.getByRole('button', { name: 'Reach the next cut' }).click();
   const clear = await page.locator('.a-cut').evaluate(svg => {
     const label = svg.querySelector('.me text').getBoundingClientRect();
@@ -127,10 +135,11 @@ test('reverse Tab reveals the picker below the sticky masthead on a narrow phone
     await page.setViewportSize(viewport);
     await page.goto(base + '#/plan');
     await page.reload();
+    await openWhatIf();
     const next = page.getByRole('button', { name: 'Reach the next cut' });
     await next.tap();
     await next.focus();
-    for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+Tab');
+    for (let step = 0; step < 4; step++) await page.keyboard.press('Shift+Tab'); // Baseline, slider, what-if summary, picker.
     const picker = page.getByRole('combobox', { name: 'Inspect diabetes scenario chart values' });
     await page.waitForFunction(() => {
       const el = document.activeElement;
@@ -152,6 +161,7 @@ test('chart keys describe the plotted marks and footer links reach the correct p
   await page.goto(base + '#/plan');
   const legend = page.getByRole('list', { name: 'Score chart key' });
   await legend.waitFor();
+  await openWhatIf();
   await page.getByRole('button', { name: 'Baseline' }).click();
   assert.equal(await legend.locator('li').count(), 2);
   await page.getByRole('button', { name: 'Reach the next cut' }).click();
@@ -218,9 +228,9 @@ test('both plan entries lead to the pickup questions and their separate claims c
     assert.match(await opening.getByRole('heading', { level: 1 }).innerText(), /13 more members.*diabetes adherence.*4 stars/i);
     assert.match(await opening.locator('.a-stand').innerText(), /eligible members.*refills cover at least 80%.*December 31/i);
     assert.match(await opening.locator('.a-why').innerText(), /would pay pharmacies when later claims confirm a refill gap closed.*usual outreach/);
-    assert.match(await opening.locator('.market-fact').innerText(), /385 of 567\s+contracts CMS rated as Medicare Advantage drug plans and scored on adherence/);
-    await opening.getByRole('link', { name: 'Full pickup schedule' }).click();
-    await page.locator('#pharmacy-overview-title').waitFor();
+    assert.match(await opening.locator('.market-fact').innerText(), /385 of 567\s+contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure/);
+    await opening.getByRole('link', { name: 'Open Thomas’s pickup' }).click();
+    await page.getByRole('heading', { name: 'Thomas Brannigan’s pickup' }).waitFor();
   }
   await page.goto(base + '#/pharmacy');
   await page.getByRole('button', { name: /^Oct 2:/ }).tap();
@@ -246,7 +256,7 @@ test('Plan and Pharmacy keep distinct tab titles and a shared, app-level preview
   const image = await page.request.get(new URL(share.pathname, base).href);
   assert.equal(image.status(), 200);
   assert.match(image.headers()['content-type'], /image\/png/);
-  await page.locator('.a-actions a[href="#/pharmacy"]').click();
+  await page.locator('.tabs a[href="#/pharmacy"]').click();
   await page.locator('#pharmacy-overview-title').waitFor();
   assert.equal(await page.title(), 'Stars Desk · Pharmacy');
   await page.locator('.a-actions a[href="#/pharmacy?section=pilot"]').click();
@@ -292,16 +302,21 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   assert.match(await encounter.innerText(), /Oct 2/);
   assert.match(await encounter.innerText(), /glimepiride/i);
   const choices = encounter.getByRole('radio');
-  assert.equal(await choices.count(), 2);
+  assert.equal(await choices.count(), 4);
   assert.equal(await encounter.locator(':checked').count(), 0);
-  await choices.last().check();
+  await choices.nth(1).check();
   assert.match(await encounter.getByRole('status').innerText(), /request a 90-day prescription/i);
+  await choices.nth(2).check();
+  assert.match(await encounter.getByRole('status').innerText(), /auto-refill on his current 30-day schedule/i);
+  await choices.nth(3).check();
+  assert.match(await encounter.getByRole('status').innerText(), /mail order.*90-day prescription/i);
   await choices.first().check();
   assert.match(await encounter.getByRole('status').innerText(), /keep.*30-day/i);
   assert.match(await encounter.locator('header').innerText(), /due for glimepiride today.*earlier fills left days without supply/is);
   assert.doesNotMatch(await encounter.innerText(), /overdue|statin use in diabetes/i);
-  const record = encounter.locator('details');
+  const record = encounter.locator('details.pickup-record');
   await record.locator('summary').click();
+  await encounter.locator('details.pickup-payment summary').click();
   assert.match(await record.innerText(), /Sep 2.*30 days/);
   assert.match(await record.innerText(), /209 covered days/);
   assert.match(await record.innerText(), /if.*wants.*prescriber.*review.*statin/i);
@@ -311,7 +326,7 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   assert.equal(await record.innerText(), originalRecord);
   assert.equal(await encounter.locator('.pickup-payment').innerText(), payment);
   assert.doesNotMatch(await encounter.getByRole('status').innerText(), /gap closed|earned|dispensed|approved|prescription sent/i);
-  assert.match(await encounter.innerText(), /later claims.*fill date and days supplied/i);
+  assert.match(await encounter.innerText(), /later claims show the agreed refill gap closed[\s\S]*fill date and days supplied/i);
   assert.match(await encounter.innerText(), /80%.*treatment days/i);
   assert.match(await encounter.innerText(), /overall rating determines bonus eligibility.*single refill earns no quality bonus/i);
   await page.goBack();
@@ -321,7 +336,7 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   await page.reload();
   await heading.waitFor();
   assert.equal(await encounter.locator(':checked').count(), 0);
-  await encounter.getByRole('link', { name: 'Full pickup schedule' }).click();
+  await page.locator('.tabs a[href="#/pharmacy"]').click();
   await page.locator('#pharmacy-overview-title').waitFor();
   const firstDay = page.locator('.c-cell[aria-pressed="true"]');
   assert.match(await firstDay.getAttribute('aria-label'), /^Oct 1:/);
@@ -378,7 +393,7 @@ for (const days of [30, 90]) {
         assert.match(await receipt.innerText(), /dispensing record/);
       }
       const saved = await receipt.innerText();
-      await visit.getByRole('link', { name: 'Full pickup schedule' }).click();
+      await visit.locator('.tabs a[href="#/pharmacy"]').click();
       await visit.locator('#pharmacy-overview-title').waitFor();
       await visit.goBack();
       await receipt.waitFor();
@@ -393,6 +408,7 @@ for (const days of [30, 90]) {
       const history = visit.locator('.pickup-record');
       await history.locator('summary').click();
       assert.match(await history.innerText(), /209 covered days/);
+      await visit.locator('details.pickup-payment summary').click();
       await visit.getByRole('link', { name: 'Read the pickup pilot terms' }).click();
       const pilot = visit.locator('.a-deal');
       assert.match(await pilot.innerText(), /same enrolled member.*medicine.*measure/is);
@@ -452,6 +468,7 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     await p.getByRole('radio').last().check();
     await p.getByRole('button', { name: 'Log pickup conversation' }).tap();
     await p.getByRole('button', { name: 'Log request as sent' }).tap();
+    await p.locator('details.pickup-payment summary').tap();
     await link.tap();
     assert.match(await evidence.innerText(), /Thomas Brannigan/);
     assert.match(await evidence.innerText(), /DEMO-RPH-01/);
@@ -461,4 +478,36 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     await p.goBack();
     await p.getByRole('region', { name: 'Pickup conversation logged' }).waitFor();
   } finally { await p.close(); }
+});
+
+test('the showcase is Thomas’s pickup question with four answers and one plan-pays line, with no scroll', async () => {
+  for (const [width, height] of [[1600, 1000], [1440, 900], [390, 844]]) {
+    const p = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: width < 500 });
+    try {
+      await p.goto(base + '?showcase=1');
+      await p.waitForFunction(() => document.documentElement.dataset.showcaseReady === '1', null, { timeout: 8000 });
+      assert.match(await p.getByRole('heading', { level: 1 }).innerText(), /Thomas Brannigan’s pickup/);
+      assert.equal(await p.getByRole('radio').count(), 4);
+      assert.equal(await p.locator(':checked').count(), 0);
+      assert.equal(await p.locator('.pickup-pays').innerText(), 'The plan would pay the pharmacy only when later claims show the agreed refill gap closed.');
+      assert.equal(await p.locator('details[open]').count(), 0);
+      const size = await p.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth }));
+      assert.deepEqual(size, { h: height, w: width }, `${width}x${height} must not scroll`);
+    } finally { await p.close(); }
+  }
+});
+
+test('Thomas’s pickup page fits without scrolling and keeps payment detail and the record on demand', async () => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const p = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 });
+    try {
+      await p.goto(base + '#/pharmacy?pickup=M-22666');
+      await p.getByRole('heading', { name: 'Thomas Brannigan’s pickup' }).waitFor();
+      await p.evaluate(() => document.fonts.ready);
+      assert.equal(await p.getByRole('radio').count(), 4);
+      assert.equal(await p.locator('details.pickup-payment[open], details.pickup-record[open]').count(), 0);
+      const size = await p.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth }));
+      assert.deepEqual(size, { h: height, w: width }, `${width}x${height} must not scroll`);
+    } finally { await p.close(); }
+  }
 });
