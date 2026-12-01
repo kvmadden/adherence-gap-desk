@@ -31,22 +31,22 @@ describe('showcase', () => {
     expect(isShowcase('?showcase=0')).toBe(false);
   });
 
-  it('renders Thomas’s pickup question, four answers and the one-line plan-pays note only', () => {
+  it('renders Thomas’s pickup question, four answers, the plan-pays line and closed detail rows', () => {
     const html = render(true);
     expect(html).toContain('Thomas Brannigan’s pickup');
     expect(html).toContain('<p class="pickup-pays">The plan would pay the pharmacy only when later claims show the agreed refill gap closed.</p>');
+    expect(html).not.toContain('<details class="pickup-more pickup-payment" open');
     expect(html.match(/type="radio"/g)).toHaveLength(4);
     for (const answer of ['keep 30 days', 'ask for 90 days', 'refill it automatically', 'come by mail']) expect(html).toContain(answer);
     expect(html).not.toContain('checked=""');
-    expect(html).not.toContain('pickup-record');
-    expect(html).not.toContain('What would the plan pay for?');
+    expect(html).toContain('<details class="pickup-more pickup-record">');
   });
 
   it('keeps the full pickup page outside the showcase', () => {
     const html = render(false);
     expect(html).toContain('Thomas Brannigan’s pickup');
     expect(html).toContain('What would the plan pay for?');
-    expect(html).toMatch(/<details class="pickup-record">/);
+    expect(html).toContain('<details class="pickup-more pickup-record">');
     expect(html.match(/type="radio"/g)).toHaveLength(4);
   });
 });

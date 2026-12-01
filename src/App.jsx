@@ -60,7 +60,7 @@ export default function App() {
   };
   if (!data) return <div className="loading">Opening the desk</div>;
   return (
-    <ChartTooltips><div className={showcase ? 'app showcase' : 'app'}>
+    <ChartTooltips><div className={openPickup ? (showcase ? 'app pickup-focus showcase' : 'app pickup-focus') : 'app'}>
       <header className="top">
         <a className="brand" href="#/plan" aria-label="Stars Desk home">
           <img src={`${import.meta.env.BASE_URL}star.svg`} alt="" width="28" height="28" />

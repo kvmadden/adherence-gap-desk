@@ -103,7 +103,7 @@ export default function PickupDocumentation({ row, history, plan, showcase = fal
     save({ ...saved, fax: { at: new Date().toISOString(), ...PHARMACIST, to: prescriber } }, contactHeading);
   }
 
-  return <div>
+  return <div className="pickup-doc">
     {entry ? <Receipt entry={entry} claimsThrough={plan.asOf - 1} heading={heading} contactHeading={contactHeading} logFax={logFax} prescriber={prescriber} />
       : <section className="pickup-question">
         <h2>“How are monthly trips working for you?”</h2>

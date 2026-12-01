@@ -314,8 +314,9 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   assert.match(await encounter.getByRole('status').innerText(), /keep.*30-day/i);
   assert.match(await encounter.locator('header').innerText(), /due for glimepiride today.*earlier fills left days without supply/is);
   assert.doesNotMatch(await encounter.innerText(), /overdue|statin use in diabetes/i);
-  const record = encounter.locator('details');
+  const record = encounter.locator('details.pickup-record');
   await record.locator('summary').click();
+  await encounter.locator('details.pickup-payment summary').click();
   assert.match(await record.innerText(), /Sep 2.*30 days/);
   assert.match(await record.innerText(), /209 covered days/);
   assert.match(await record.innerText(), /if.*wants.*prescriber.*review.*statin/i);
@@ -325,7 +326,7 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   assert.equal(await record.innerText(), originalRecord);
   assert.equal(await encounter.locator('.pickup-payment').innerText(), payment);
   assert.doesNotMatch(await encounter.getByRole('status').innerText(), /gap closed|earned|dispensed|approved|prescription sent/i);
-  assert.match(await encounter.innerText(), /later claims.*fill date and days supplied/i);
+  assert.match(await encounter.innerText(), /later claims show the agreed refill gap closed[\s\S]*fill date and days supplied/i);
   assert.match(await encounter.innerText(), /80%.*treatment days/i);
   assert.match(await encounter.innerText(), /overall rating determines bonus eligibility.*single refill earns no quality bonus/i);
   await page.goBack();
@@ -335,7 +336,7 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   await page.reload();
   await heading.waitFor();
   assert.equal(await encounter.locator(':checked').count(), 0);
-  await encounter.getByRole('link', { name: 'Full pickup schedule' }).click();
+  await page.locator('.tabs a[href="#/pharmacy"]').click();
   await page.locator('#pharmacy-overview-title').waitFor();
   const firstDay = page.locator('.c-cell[aria-pressed="true"]');
   assert.match(await firstDay.getAttribute('aria-label'), /^Oct 1:/);
@@ -392,7 +393,7 @@ for (const days of [30, 90]) {
         assert.match(await receipt.innerText(), /dispensing record/);
       }
       const saved = await receipt.innerText();
-      await visit.getByRole('link', { name: 'Full pickup schedule' }).click();
+      await visit.locator('.tabs a[href="#/pharmacy"]').click();
       await visit.locator('#pharmacy-overview-title').waitFor();
       await visit.goBack();
       await receipt.waitFor();
@@ -407,6 +408,7 @@ for (const days of [30, 90]) {
       const history = visit.locator('.pickup-record');
       await history.locator('summary').click();
       assert.match(await history.innerText(), /209 covered days/);
+      await visit.locator('details.pickup-payment summary').click();
       await visit.getByRole('link', { name: 'Read the pickup pilot terms' }).click();
       const pilot = visit.locator('.a-deal');
       assert.match(await pilot.innerText(), /same enrolled member.*medicine.*measure/is);
@@ -466,6 +468,7 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     await p.getByRole('radio').last().check();
     await p.getByRole('button', { name: 'Log pickup conversation' }).tap();
     await p.getByRole('button', { name: 'Log request as sent' }).tap();
+    await p.locator('details.pickup-payment summary').tap();
     await link.tap();
     assert.match(await evidence.innerText(), /Thomas Brannigan/);
     assert.match(await evidence.innerText(), /DEMO-RPH-01/);
@@ -487,7 +490,22 @@ test('the showcase is Thomas’s pickup question with four answers and one plan-
       assert.equal(await p.getByRole('radio').count(), 4);
       assert.equal(await p.locator(':checked').count(), 0);
       assert.equal(await p.locator('.pickup-pays').innerText(), 'The plan would pay the pharmacy only when later claims show the agreed refill gap closed.');
-      assert.equal(await p.locator('.pickup-record, .pickup-payment').count(), 0);
+      assert.equal(await p.locator('details[open]').count(), 0);
+      const size = await p.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth }));
+      assert.deepEqual(size, { h: height, w: width }, `${width}x${height} must not scroll`);
+    } finally { await p.close(); }
+  }
+});
+
+test('Thomas’s pickup page fits without scrolling and keeps payment detail and the record on demand', async () => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const p = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 });
+    try {
+      await p.goto(base + '#/pharmacy?pickup=M-22666');
+      await p.getByRole('heading', { name: 'Thomas Brannigan’s pickup' }).waitFor();
+      await p.evaluate(() => document.fonts.ready);
+      assert.equal(await p.getByRole('radio').count(), 4);
+      assert.equal(await p.locator('details.pickup-payment[open], details.pickup-record[open]').count(), 0);
       const size = await p.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth }));
       assert.deepEqual(size, { h: height, w: width }, `${width}x${height} must not scroll`);
     } finally { await p.close(); }

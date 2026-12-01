@@ -435,44 +435,69 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
   .review-intro > p:last-child { font-size: 1rem; }
 }
 
-/* Showcase (?showcase=1): Thomas's pickup question as the one focal thing, sized to fit 1600 by 1000,
-   1440 by 900 and 390 by 844 without scrolling. */
-.app.showcase .foot { display: none; }
-.app.showcase main { display: flex; }
-.app.showcase .pickup-encounter {
+/* Thomas's pickup (and the ?showcase=1 capture of it): the question and its four answers are the one focal
+   thing. The page fits 1600 by 1000, 1440 by 900 and 390 by 844 without scrolling. Payment detail and the
+   pickup record open on demand. */
+.app.pickup-focus .foot { display: none; }
+.app.pickup-focus main { display: flex; }
+.app.pickup-focus .pickup-encounter {
   flex: 1; max-width: var(--page-width); margin: 0 auto; padding: 24px 16px;
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: center;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start;
 }
-.app.showcase .pickup-encounter > header { max-width: none; }
-.app.showcase .pickup-encounter .a-kicker { margin-bottom: 12px; }
-.app.showcase .pickup-encounter h1 { margin-bottom: 8px; }
-.app.showcase .pickup-encounter .a-stand { margin: 0; text-wrap: pretty; }
-.app.showcase .pickup-columns { display: contents; }
-.app.showcase .pickup-columns section { border-top: 0; padding-top: 0; }
-.app.showcase .pickup-question h2 { font-size: 26px; text-wrap: balance; margin-bottom: 8px; }
-.app.showcase .pickup-question label { margin-bottom: 8px; }
-.app.showcase .pickup-pays {
-  margin: 0; padding: 12px 16px; border-left: 3px solid var(--teal);
+.app.pickup-focus .pickup-encounter > header { max-width: none; }
+.app.pickup-focus .pickup-encounter .a-kicker { margin-bottom: 12px; }
+.app.pickup-focus .pickup-encounter h1 { margin-bottom: 8px; }
+.app.pickup-focus .pickup-encounter .a-stand { margin: 0; text-wrap: pretty; }
+.app.pickup-focus .pickup-columns { display: contents; }
+.app.pickup-focus .pickup-columns section { border-top: 0; padding-top: 0; }
+.app.pickup-focus .pickup-question h2 { font-size: 26px; text-wrap: balance; margin-bottom: 8px; }
+.app.pickup-focus .pickup-question label { margin-bottom: 8px; }
+.app.pickup-focus .pickup-side { display: flex; flex-direction: column; gap: 4px; }
+.app.pickup-focus .pickup-pays {
+  margin: 0 0 4px; padding: 12px 16px; border-left: 3px solid var(--teal);
   background: color-mix(in srgb, var(--teal-soft) 45%, var(--surface)); text-wrap: pretty;
 }
+.app.pickup-focus .pickup-more { border-top: 1px solid var(--line); max-width: none; }
+.app.pickup-focus .pickup-more summary { display: flex; align-items: center; min-height: 44px; padding: 0; cursor: pointer; font-weight: 600; }
+.app.pickup-focus .pickup-more summary::-webkit-details-marker { display: none; }
+.app.pickup-focus .pickup-more summary { list-style: none; gap: 12px; }
+.app.pickup-focus .pickup-more .chev { width: 8px; height: 8px; margin-inline: 4px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); flex: none; }
+.app.pickup-focus .pickup-more[open] .chev { transform: rotate(45deg); }
+.app.pickup-focus .pickup-more summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.app.pickup-focus .pickup-more[open] { padding-bottom: 8px; }
+.app.pickup-focus .pickup-more p { margin: 0 0 12px; }
+.app.pickup-focus .pickup-schedule { border-top: 1px solid var(--line); }
+/* The phone capture shows the question and the pay line. The on-demand rows follow below the fold only when opened. */
+@media (max-width: 1023px), (max-height: 719px) {
+  .app.showcase .pickup-more, .app.showcase .pickup-schedule { display: none; }
+}
+@media (max-width: 1023px) {
+  .app.pickup-focus .pickup-encounter h1 { font-size: 30px; }
+  .app.pickup-focus .pickup-pays { font-size: 15px; padding: 8px 12px; }
+  .app.pickup-focus .pickup-side { gap: 0; }
+  /* The Store tab already leads to the schedule on a phone. */
+  .app.pickup-focus .pickup-schedule { display: none; }
+}
 @media (min-width: 1024px) and (min-height: 720px) {
-  .app.showcase .pickup-encounter {
-    padding: 48px 32px; gap: 32px 64px; align-content: start;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "head ask" "pays ask";
-    grid-template-rows: auto auto;
+  .app.pickup-focus .pickup-encounter {
+    padding: 48px 32px; gap: 32px 64px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "head ask" "side ask";
+    grid-template-rows: auto 1fr;
   }
-  .app.showcase .pickup-encounter > header { grid-area: head; }
-  .app.showcase .pickup-encounter h1 { font-size: clamp(64px, 7.2vh, 68px); text-wrap: balance; margin-bottom: 24px; }
-  .app.showcase .pickup-encounter .a-stand { font-size: 26px; }
-  .app.showcase .pickup-columns > div { grid-area: ask; display: flex; }
-  .app.showcase .pickup-columns .pickup-question {
+  .app.pickup-focus .pickup-encounter > header { grid-area: head; }
+  .app.pickup-focus .pickup-encounter h1 { font-size: clamp(64px, 7.2vh, 68px); text-wrap: balance; margin-bottom: 24px; }
+  .app.pickup-focus .pickup-encounter .a-stand { font-size: 26px; }
+  .app.pickup-focus .pickup-doc { grid-area: ask; display: flex; align-self: start; }
+  .app.pickup-focus .pickup-doc > section {
     flex: 1; padding: 48px; border: 1px solid var(--line); border-top: 2px solid var(--ink);
   }
-  .app.showcase .pickup-question h2 { font-size: clamp(44px, 5.2vh, 52px); margin-bottom: 32px; }
-  .app.showcase .pickup-question legend { margin-bottom: 24px; font-size: 18px; }
-  .app.showcase .pickup-question label { min-height: clamp(72px, 10.4vh, 104px); padding: 12px 24px; margin-bottom: 16px; font-size: 22px; gap: 16px; }
-  .app.showcase .pickup-question input { width: 20px; height: 20px; }
-  .app.showcase .pickup-pays { grid-area: pays; align-self: end; font: 500 26px/1.45 var(--serif); padding: 24px 32px; color: var(--ink); }
+  .app.pickup-focus .pickup-question h2 { font-size: clamp(44px, 5.2vh, 52px); margin-bottom: 32px; }
+  .app.pickup-focus .pickup-question legend { margin-bottom: 24px; font-size: 18px; }
+  .app.pickup-focus .pickup-question label { min-height: clamp(72px, 10.4vh, 104px); padding: 12px 24px; margin-bottom: 16px; font-size: 22px; gap: 16px; }
+  .app.pickup-focus .pickup-question input { width: 20px; height: 20px; }
+  .app.pickup-focus .pickup-side { grid-area: side; align-self: start; }
+  .app.pickup-focus .pickup-pays { font: 500 26px/1.45 var(--serif); padding: 24px 32px; margin-bottom: 16px; color: var(--ink); }
+  .app.pickup-focus .pickup-more summary, .app.pickup-focus .pickup-schedule { min-height: 56px; font-size: 18px; }
 }
 
 /* Plan opening on wide screens: the market stat sits under the copy so both columns fill. Narrower screens read copy, chart, stat. */
