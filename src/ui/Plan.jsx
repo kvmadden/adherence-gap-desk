@@ -132,11 +132,13 @@ export default function Plan({ data, go, pickup }) {
               <p role="status"><strong>{scenarioRate.toFixed(1)}% · {scenarioStars} stars</strong> with {n(h.num + extra)} of {n(h.den)} eligible members reaching the threshold.</p>
             </details>}
             {h.toNext > 0 && <p className="a-src">This month’s call list includes {n(h.onList)} members who could still reach 80%. At pickup, the pharmacist can ask whether a longer supply would help.</p>}
-            <p className="market-fact">
-              <strong>{mk.oneAway} of {mk.plans}</strong>
-              <span>contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure fell one percentage point below the next star on at least one of them. These final 2027 scores do not show which contracts were close to a bonus.</span>
-            </p>
           </figure>
+        )}
+        {h && hm && (
+          <p className="market-fact">
+            <strong>{mk.oneAway} of {mk.plans}</strong>
+            <span>contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure fell one percentage point below the next star on at least one of them. These final 2027 scores do not show which contracts were close to a bonus.</span>
+          </p>
         )}
       </section>
 
