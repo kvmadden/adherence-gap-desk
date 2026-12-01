@@ -1,7 +1,7 @@
 {
   "name": "stars-desk",
   "private": true,
-  "license": "MIT",
+  "license": "UNLICENSED",
   "version": "0.1.0",
   "description": "A Part D Stars pharmacist's desk on synthetic data: cut point view, adherence save list, safety measure gaps and formulary change risk.",
   "type": "module",

@@ -77,6 +77,6 @@ npm run cms     # refreshes data/cms from cms.gov and checks each zip's SHA-256
 
 React and Vite, plain JavaScript, Vitest. The engine in `src/engine` has no dependencies and is shared by the app, the data build and the simulator.
 
-## License
+## Copyright
 
-MIT
+Copyright Kevin Madden. All rights reserved. Shared for viewing as portfolio work. No license is granted to use, copy or modify.
