@@ -2,9 +2,10 @@ import PaymentReviewLink from './PaymentReviewLink.jsx';
 import React, { useEffect, useRef } from 'react';
 import PickupDocumentation from './PickupDocumentation.jsx';
 import { dayLabel, firstName } from './format.js';
+import { markShowcaseReady } from './showcase.js';
 
 const FEATURED_MEMBER = 'M-22666';
-const PICKUP_HREF = `#/pharmacy?pickup=${FEATURED_MEMBER}`;
+export const PICKUP_HREF = `#/pharmacy?pickup=${FEATURED_MEMBER}`;
 
 export function featuredPickup(pharmacy) {
   for (const day of pharmacy?.week || []) {
@@ -18,7 +19,7 @@ export function PickupLink({ row, className }) {
   return <a className={className} href={PICKUP_HREF}>Open {firstName(row.name)}’s pickup</a>;
 }
 
-export function PickupEncounter({ row, member, store, plan }) {
+export function PickupEncounter({ row, member, store, plan, showcase = false }) {
   const heading = useRef(null);
   const name = firstName(row.name);
   const history = member?.measures.find(m => m.drug === row.drug);
@@ -29,6 +30,7 @@ export function PickupEncounter({ row, member, store, plan }) {
     heading.current.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, []);
+  useEffect(() => (showcase ? markShowcaseReady() : undefined), [showcase]);
   return (
     <article className="page pickup-encounter">
       <header className="a-copy">
@@ -37,7 +39,7 @@ export function PickupEncounter({ row, member, store, plan }) {
         <p className="a-stand">{name} is due for {row.drug} today.{earlierGap && ' Earlier fills left days without supply.'}</p>
       </header>
       <div className="pickup-columns">
-        <PickupDocumentation row={row} history={history} plan={plan} />
+        <PickupDocumentation row={row} history={history} plan={plan} showcase={showcase} />
         <section className="pickup-payment">
           <h2>What would the plan pay for?</h2>
           <p>The plan would pay the pharmacy only when later claims show the agreed refill gap closed. It would check the fill date and days supplied.</p>
@@ -46,7 +48,7 @@ export function PickupEncounter({ row, member, store, plan }) {
           <div className="a-actions"><PaymentReviewLink gapId={row.id} /><a href="#/pharmacy?section=pilot">Read the pickup pilot terms</a></div>
         </section>
       </div>
-      <details className="pickup-record">
+      <details className="pickup-record" open={showcase || undefined}>
         <summary>View the pickup record</summary>
         <p><strong>Imported claims through {dayLabel(plan.asOf - 1)}</strong></p>
         {lastFill && <p>Last {row.drug} fill on {dayLabel(lastFill[0])} for {lastFill[1]} days. The diabetes adherence record shows {history.covered} covered days through the last claims update.</p>}

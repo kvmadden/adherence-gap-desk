@@ -5,7 +5,8 @@ import Plan from './ui/Plan.jsx';
 import SaveList from './ui/SaveList.jsx';
 import Safety from './ui/Safety.jsx';
 import Formulary from './ui/Formulary.jsx';
-import { featuredPickup, PickupEncounter } from './ui/FeaturedPickup.jsx';
+import { featuredPickup, PickupEncounter, PICKUP_HREF } from './ui/FeaturedPickup.jsx';
+import { isShowcase } from './ui/showcase.js';
 import Pilot from './ui/Pilot.jsx';
 import Pharmacy, { PharmacyPilotLink } from './ui/Pharmacy.jsx';
 
@@ -23,12 +24,23 @@ function readHash() {
   return { tab: tab || 'plan', params };
 }
 
+const SHOWCASE = isShowcase(window.location.search);
+
+function initialRoute() {
+  // The showcase starts on Thomas's pickup. After that the hash routes as usual.
+  if (SHOWCASE && !window.location.hash) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + PICKUP_HREF);
+  }
+  return readHash();
+}
+
 export default function App() {
   const [data, setData] = useState(null);
-  const [route, setRoute] = useState(readHash());
+  const [route, setRoute] = useState(initialRoute);
   const { tab, params } = route;
   const pickup = featuredPickup(data?.pharmacy);
   const openPickup = tab === 'pharmacy' && pickup && params.get('pickup') === pickup.id;
+  const showcase = SHOWCASE && openPickup;
   const reviewing = tab === 'plan' && params.get('section') === 'verification';
   const viewTitle = reviewing ? 'Pickup payment review' : openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
     : tab === 'pilot' || tab === 'proof' ? 'Call pilot' : TABS.find(item => item.key === tab)?.label;
@@ -48,7 +60,7 @@ export default function App() {
   };
   if (!data) return <div className="loading">Opening the desk</div>;
   return (
-    <ChartTooltips><div className="app">
+    <ChartTooltips><div className={showcase ? 'app showcase' : 'app'}>
       <header className="top">
         <a className="brand" href="#/plan" aria-label="Stars Desk home">
           <img src={`${import.meta.env.BASE_URL}star.svg`} alt="" width="28" height="28" />
@@ -69,7 +81,7 @@ export default function App() {
         {tab === 'safety' && <Safety data={data} params={params} />}
         {tab === 'formulary' && <Formulary data={data} params={params} />}
         {tab === 'pharmacy' && (openPickup
-          ? <PickupEncounter row={pickup} member={data.members[pickup.id]} store={data.pharmacy.store} plan={data.plan} />
+          ? <PickupEncounter row={pickup} member={data.members[pickup.id]} store={data.pharmacy.store} plan={data.plan} showcase={showcase} />
           : <Pharmacy data={data} pickup={pickup} section={params.get('section')} />)}
         {(tab === 'pilot' || tab === 'proof') && <Pilot data={data} />}
       </main>

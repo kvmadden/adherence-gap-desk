@@ -39,7 +39,7 @@ function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
   const px = x(scenarioRate);
   const baselineX = x(m.rate);
   const total = hist.reduce((sum, [, count]) => sum + count, 0);
-  const description = `${m.short} adherence. CMS 2027 scores for ${n(total)} contracts rated as Medicare Advantage drug plans. Scores rounded to whole percentages, shown from 78% to 98%. `
+  const description = `${m.short} adherence. CMS 2027 scores for ${n(total)} contracts rated as Medicare Advantage drug plans and scored on this measure. Scores rounded to whole percentages, shown from 78% to 98%. `
     + (extra ? `Scenario with ${n(m.num + extra)} of ${n(m.den)} eligible members reaching 80% days covered, ${scenarioRate.toFixed(1)}% by December 31.`
       : `The synthetic plan projects ${m.rate.toFixed(1)}% by December 31.`);
   return (
@@ -115,8 +115,8 @@ export default function Plan({ data, go, pickup }) {
         {h && hm && (
           <figure className="a-fig">
             <figcaption>
-              <strong>{h.label}: {n(hm.plans)} contracts rated as Medicare Advantage drug plans</strong>
-              <p className="chart-scale"><a href={mk.source.page}>CMS 2027 Star Ratings</a> · Rounded to whole percentages, 78% to 98% shown.</p>
+              <strong>{h.label}: {n(hm.plans)} contracts scored on this measure</strong>
+              <p className="chart-scale"><a href={mk.source.page}>CMS 2027 Star Ratings</a> for contracts rated as Medicare Advantage drug plans · Rounded to whole percentages, 78% to 98% shown.</p>
               <ul className="score-key" aria-label="Score chart key">
                 <li><i className="near-key" aria-hidden="true" />One point below a cut</li>
                 <li><i className="score-dot" aria-hidden="true" />{extra ? 'Scenario score' : 'December 31 projection'}</li>
@@ -124,16 +124,17 @@ export default function Plan({ data, go, pickup }) {
               </ul>
             </figcaption>
             <CutChart m={h} hist={hm.hist} scenarioRate={scenarioRate} extra={extra} />
-            {h.toNext > 0 && <div className="cut-scenario">
+            {h.toNext > 0 && <details className="cut-scenario" key={h.id} onToggle={event => { if (!event.currentTarget.open) setExtra(0); }}>
+              <summary><span className="chev" aria-hidden="true" />What if more members reach 80%?</summary>
               <label htmlFor="extra-members">Additional members reaching 80% days covered <output htmlFor="extra-members">+{extra}</output></label>
               <input id="extra-members" type="range" min="0" max={h.toNext} value={extra} onChange={event => setExtra(Number(event.target.value))} />
               <div className="cut-ends"><button type="button" aria-pressed={extra === 0} onClick={() => setExtra(0)}>Baseline</button><button type="button" aria-pressed={extra === h.toNext} onClick={() => setExtra(h.toNext)}>Reach the next cut</button></div>
               <p role="status"><strong>{scenarioRate.toFixed(1)}% · {scenarioStars} stars</strong> with {n(h.num + extra)} of {n(h.den)} eligible members reaching the threshold.</p>
-              <p className="a-src">This month’s call list includes {n(h.onList)} members who could still reach 80%. At pickup, the pharmacist can ask whether a longer supply would help.</p>
-            </div>}
+            </details>}
+            {h.toNext > 0 && <p className="a-src">This month’s call list includes {n(h.onList)} members who could still reach 80%. At pickup, the pharmacist can ask whether a longer supply would help.</p>}
             <p className="market-fact">
               <strong>{mk.oneAway} of {mk.plans}</strong>
-              <span>contracts CMS rated as Medicare Advantage drug plans and scored on adherence fell one percentage point below the next star on at least one refill measure. These final 2027 scores do not show which contracts were close to a bonus.</span>
+              <span>contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure fell one percentage point below the next star on at least one of them. These final 2027 scores do not show which contracts were close to a bonus.</span>
             </p>
           </figure>
         )}

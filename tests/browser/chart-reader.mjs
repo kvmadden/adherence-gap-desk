@@ -16,6 +16,12 @@ before(async () => {
   page.setDefaultTimeout(5000);
 });
 
+// The what-if starts collapsed. Hash navigation can keep it open between tests, so open it only when closed.
+async function openWhatIf() {
+  const what = page.locator('details.cut-scenario');
+  if (!(await what.evaluate(el => el.open))) await what.locator('summary').click();
+}
+
 after(async () => {
   await browser?.close();
   if (server) await new Promise(resolve => server.httpServer.close(resolve));
@@ -24,6 +30,7 @@ after(async () => {
 test('every scenario and measure mark has a keyboard equivalent, including the two score dots', async () => {
   await page.goto(base + '#/plan');
   await page.locator('.a-cut').waitFor();
+  await openWhatIf();
   await page.getByRole('button', { name: 'Reach the next cut' }).click();
   const charts = page.locator('.chart-values');
   assert.equal(await charts.count(), 7);
@@ -82,7 +89,7 @@ test('edge bars expose concise counts and keep the histogram clear at 320 pixels
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(base + '#/plan');
   const plot = page.locator('.a-cut');
-  assert.match(await plot.getAttribute('aria-label'), /CMS 2027 scores for 561 contracts rated as Medicare Advantage drug plans.*synthetic plan projects 89.7% by December 31/i);
+  assert.match(await plot.getAttribute('aria-label'), /CMS 2027 scores for 561 contracts rated as Medicare Advantage drug plans and scored on this measure.*synthetic plan projects 89.7% by December 31/i);
   const bar = plot.locator('[data-mark="bar-96"]');
   await bar.evaluate(el => el.scrollIntoView({ block: 'center' }));
   await bar.hover();
@@ -114,6 +121,7 @@ test('the enlarged scenario label clears all axis ticks', async () => {
   await page.setViewportSize({ width: 720, height: 450 });
   await page.goto(base + '#/plan');
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  await openWhatIf();
   await page.getByRole('button', { name: 'Reach the next cut' }).click();
   const clear = await page.locator('.a-cut').evaluate(svg => {
     const label = svg.querySelector('.me text').getBoundingClientRect();
@@ -127,10 +135,11 @@ test('reverse Tab reveals the picker below the sticky masthead on a narrow phone
     await page.setViewportSize(viewport);
     await page.goto(base + '#/plan');
     await page.reload();
+    await openWhatIf();
     const next = page.getByRole('button', { name: 'Reach the next cut' });
     await next.tap();
     await next.focus();
-    for (let step = 0; step < 3; step++) await page.keyboard.press('Shift+Tab');
+    for (let step = 0; step < 4; step++) await page.keyboard.press('Shift+Tab'); // Baseline, slider, what-if summary, picker.
     const picker = page.getByRole('combobox', { name: 'Inspect diabetes scenario chart values' });
     await page.waitForFunction(() => {
       const el = document.activeElement;
@@ -152,6 +161,7 @@ test('chart keys describe the plotted marks and footer links reach the correct p
   await page.goto(base + '#/plan');
   const legend = page.getByRole('list', { name: 'Score chart key' });
   await legend.waitFor();
+  await openWhatIf();
   await page.getByRole('button', { name: 'Baseline' }).click();
   assert.equal(await legend.locator('li').count(), 2);
   await page.getByRole('button', { name: 'Reach the next cut' }).click();
@@ -218,7 +228,7 @@ test('both plan entries lead to the pickup questions and their separate claims c
     assert.match(await opening.getByRole('heading', { level: 1 }).innerText(), /13 more members.*diabetes adherence.*4 stars/i);
     assert.match(await opening.locator('.a-stand').innerText(), /eligible members.*refills cover at least 80%.*December 31/i);
     assert.match(await opening.locator('.a-why').innerText(), /would pay pharmacies when later claims confirm a refill gap closed.*usual outreach/);
-    assert.match(await opening.locator('.market-fact').innerText(), /385 of 567\s+contracts CMS rated as Medicare Advantage drug plans and scored on adherence/);
+    assert.match(await opening.locator('.market-fact').innerText(), /385 of 567\s+contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure/);
     await opening.getByRole('link', { name: 'Full pickup schedule' }).click();
     await page.locator('#pharmacy-overview-title').waitFor();
   }
@@ -460,5 +470,26 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     assert.equal(await evidence.getByRole('heading', { name: 'Pending' }).count(), 1);
     await p.goBack();
     await p.getByRole('region', { name: 'Pickup conversation logged' }).waitFor();
+  } finally { await p.close(); }
+});
+
+test('the showcase opens on Thomas’s pickup with the plan-pays line in a full 1600 by 1000 frame', async () => {
+  const p = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 2 });
+  try {
+    await p.goto(base + '?showcase=1');
+    await p.waitForFunction(() => document.documentElement.dataset.showcaseReady === '1', null, { timeout: 8000 });
+    assert.match(await p.getByRole('heading', { level: 1 }).innerText(), /Thomas Brannigan’s pickup/);
+    const pays = p.locator('.pickup-payment p').first();
+    assert.match(await pays.innerText(), /plan would pay the pharmacy only when later claims show the agreed refill gap closed/);
+    const fit = await p.evaluate(() => {
+      const box = el => document.querySelector(el).getBoundingClientRect();
+      return { scroll: document.documentElement.scrollHeight, width: document.documentElement.scrollWidth,
+        pays: box('.pickup-payment').bottom, record: box('.pickup-record').bottom, foot: getComputedStyle(document.querySelector('.foot')).display };
+    });
+    assert.equal(fit.scroll, 1000);
+    assert.equal(fit.width, 1600);
+    assert(fit.pays <= 1000 && fit.record <= 1000);
+    assert.equal(fit.foot, 'none');
+    assert(await p.getByRole('radio', { name: /90 days/ }).isChecked());
   } finally { await p.close(); }
 });

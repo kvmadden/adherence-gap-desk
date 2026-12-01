@@ -49,10 +49,11 @@ function Receipt({ entry, claimsThrough, heading, contactHeading, logFax, prescr
   );
 }
 
-export default function PickupDocumentation({ row, history, plan }) {
+export default function PickupDocumentation({ row, history, plan, showcase = false }) {
   const key = pickupEntryKey(plan, row);
-  const [entry, setEntry] = useState(() => readEntry(key));
-  const [supply, setSupply] = useState(null);
+  // The showcase opens on the question with the 90-day answer picked, whatever this tab saved earlier.
+  const [entry, setEntry] = useState(() => (showcase ? null : readEntry(key)));
+  const [supply, setSupply] = useState(showcase ? 90 : null);
   const [tripsReported, setTripsReported] = useState(false);
   const [error, setError] = useState('');
   const heading = useRef(null);
