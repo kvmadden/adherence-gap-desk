@@ -36,7 +36,7 @@ function MeasureCard({ row, asOf }) {
       {row.segments.length > 0 && <CoverageStrip row={row} asOf={asOf} />}
       {row.pdc != null && (
         <p className="math">
-          From the first fill on {dayLabel(row.ipsd)}, needs <b>{row.needCovered}</b> covered days of {row.periodDays}. Has <b>{row.covered}</b> so far ({pct(row.pdc)}).{' '}
+          From the first fill on {dayLabel(row.ipsd)}, needs <b>{row.needCovered}</b> covered days of {row.periodDays}. Has <b>{row.covered}</b> through {dayLabel(asOf - 1)} ({pct(row.pdc)}).{' '}
           {row.budget >= 0 ? <>Can miss <b>{row.budget}</b> more.</> : <>Already <b>{-row.budget}</b> days short.</>}
         </p>
       )}
