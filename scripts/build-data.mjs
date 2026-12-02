@@ -101,18 +101,21 @@ for (const lane of ['lost', 'prescriber', 'new-start', 'safe']) {
   laneMembers[lane] = analyses.filter((a) => a.measures.some((r) => r.lane === lane) && !rank.has(a.id)).slice(0, 40).map((a) => a.id);
 }
 // Members per lane. A member with drugs in two lanes counts in both.
-const laneCounts = { save: callList.length, onTrack: 0, overflow: 0 };
+const laneCounts = { save: callList.length, onTrack: 0, overflow: 0, notMeasured: 0 };
 // Each member counted once, in the lane that needs them most.
 const PRIORITY = ['prescriber', 'new-start', 'lost', 'save', 'safe'];
 for (const a of analyses) {
   if (rank.has(a.id)) continue;
   const lanes = new Set(a.measures.map((r) => r.lane));
-  if (lanes.size === 0 || [...lanes].every((l) => l === 'excluded' || l === 'not-counted')) continue;
+  // No adherence drug, an exclusion, or a treatment period too short to count: in the plan, in no adherence measure.
+  if (lanes.size === 0 || [...lanes].every((l) => l === 'excluded' || l === 'not-counted')) { laneCounts.notMeasured++; continue; }
   const lane = PRIORITY.find((l) => lanes.has(l));
   if (lane === 'safe') laneCounts.onTrack++;
   else if (lane === 'save') laneCounts.overflow++; // could use a call, but past this month's capacity
   else if (lane) laneCounts[lane] = (laneCounts[lane] || 0) + 1;
 }
+const laneTotal = Object.values(laneCounts).reduce((sum, count) => sum + count, 0);
+if (laneTotal !== members.length) throw new Error(`lane rows add to ${laneTotal}, not the plan's ${members.length} members`);
 const ids = new Set(Object.values(laneMembers).flat());
 const memberViews = Object.fromEntries([...ids].map((id) => [id, memberView(id)]));
 

@@ -4,7 +4,7 @@ Live: [stars.kvmadden.com](https://stars.kvmadden.com). The pharmacy view is at 
 
 A Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
 
-In CMS’s published 2027 ratings, 385 of 567 contracts that CMS rated as Medicare Advantage drug plans and scored on adherence were one percentage point below the next star on at least one refill measure. These measures carry triple weight for most contracts. A higher measure star can leave the overall rating unchanged. Established Medicare Advantage contracts generally need four stars overall for a quality bonus to raise their Medicare payment benchmark. [CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data) · [Weights and bonus rules](docs/SOURCES.md#measure-rules-weights-and-cut-points)
+In CMS’s published 2027 ratings, 385 of 567 contracts that CMS rated as Medicare Advantage drug plans and scored on adherence were one percentage point below the next star on at least one refill measure. These measures carried a weight of 3 in 2027. CMS weights them 1 in the 2028 ratings, which 2026 fills feed, and 3 again from 2029. A higher measure star can leave the overall rating unchanged. Established Medicare Advantage contracts generally need four stars overall for a quality bonus to raise their Medicare payment benchmark. [CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data) · [Weights and bonus rules](docs/SOURCES.md#measure-rules-weights-and-cut-points)
 
 ![Score distributions for the three adherence measures among contracts CMS rated as Medicare Advantage drug plans, with the fictional plan marked by a dot](docs/img/real-plans.png)
 
@@ -56,7 +56,7 @@ The pilot also measures saves per 100 calls, how often the desk's barrier guess 
 - **Its barrier rules are unchecked against real calls.** It names one barrier per drug from claims alone. The pilot's barrier-found field is the first real test of how often it's right.
 - **Its ranking and projection use planning guesses.** How much a call can change each barrier, and how late a member tends to refill, are rules of thumb until a pilot measures them.
 - **It reads claims only.** No lab values, no diagnoses beyond the measure exclusions, no notes from earlier calls. A pharmacist on the phone still has to confirm the barrier.
-- **It doesn't know the 2028 cut points.** It uses the 2027 Star Ratings cut points, the latest published. The 2028 adherence measures may also add risk adjustment the desk doesn't model.
+- **It doesn't know the 2028 cut points.** It uses the 2027 Star Ratings cut points, the latest published. The 2028 adherence measures add risk adjustment and drop the inpatient and nursing facility stay adjustment. The desk models neither change.
 - **It doesn't optimize for the plan's overall star rating.** It does not model the summary rating, the reward factor or the improvement measures.
 - **Its suggestions are prompts, not orders.** Lower-cost options, switch notes and fax asks are for the prescriber's judgment, and switches depend on the indication, which claims don't show.
 - **Safety measures are part-year.** Opioid with benzodiazepine and anticholinergic overlap already past 30 days counts for this year no matter what the fax does.
