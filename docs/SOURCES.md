@@ -4,23 +4,23 @@ Every number in the desk that is not synthetic comes from one of these.
 
 ## Measure rules, weights and cut points
 
-These are the latest published cut points. The 2027 ratings are built on 2025 data. A 2026 measurement year feeds the 2028 ratings, whose cut points come out in fall 2027, so the 2027 numbers stand in for them. The 2028 adherence measures may also add risk adjustment.
+These are the latest published cut points. The 2027 ratings are built on 2025 data. A 2026 measurement year feeds the 2028 ratings, whose cut points come out in fall 2027, so the 2027 numbers stand in for them. The 2028 adherence measures add sociodemographic risk adjustment and drop the inpatient and skilled nursing stay adjustment (88 FR 22120 at 22269). The desk models neither change.
 
 CMS, *Medicare 2027 Part C & D Star Ratings Technical Notes*, last updated 11/04/2026.
 https://www.cms.gov/files/document/2027-tech-notes-2026-09-30.pdf
 
-| Measure | Weight in the demo | MA-PD cut points (2, 3, 4, 5 stars) | MA-PD average |
+| Measure | Weight in the demo (2028 ratings) | MA-PD cut points (2, 3, 4, 5 stars) | MA-PD average |
 | --- | --- | --- | --- |
-| D08 Medication Adherence for Diabetes Medications | 3 | 86, 89, 91, 93 | 89% |
-| D09 Medication Adherence for Hypertension (RAS antagonists) | 3 | 84, 88, 90, 93 | 89% |
-| D10 Medication Adherence for Cholesterol (Statins) | 3 | 84, 88, 90, 93 | 89% |
+| D08 Medication Adherence for Diabetes Medications | 1 | 86, 89, 91, 93 | 89% |
+| D09 Medication Adherence for Hypertension (RAS antagonists) | 1 | 84, 88, 90, 93 | 89% |
+| D10 Medication Adherence for Cholesterol (Statins) | 1 | 84, 88, 90, 93 | 89% |
 | D11 Statin Use in Persons with Diabetes (SUPD) | 1 | 83, 87, 90, 94 | 88% |
 | D12 Concurrent Use of Opioids and Benzodiazepines (COB), lower is better | 1 | 20, 16, 12, 8 | 13% |
 | D13 Polypharmacy: Use of Multiple Anticholinergic Medications in Older Adults (Poly-ACH), lower is better | 1 | 15, 11, 7, 5 | 9% |
 
 Higher-is-better cut points are the lower bound for each star. Lower-is-better cut points are the upper bound (a rate at or below 8% earns 5 stars on COB). Measure scores are rounded to whole percents before cut points apply (Technical Notes, "Rounding Rules for Measure Scores").
 
-Attachment G assigns weight 3 to each of D08, D09 and D10 for most MA-PD contracts. The weight is zero for contracts serving only Puerto Rico. Moving a measure from three to four stars increases its contribution to the weighted score wherever its weight is positive. The displayed overall rating can stay the same. [CMS 2027 Technical Notes, Attachment G](https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=146)
+For the 2027 ratings, Attachment G assigns weight 3 to each of D08, D09 and D10 for most MA-PD contracts. The weight is zero for contracts serving only Puerto Rico. The demo models a 2026 measurement year, which feeds the 2028 ratings. That year the risk-adjusted adherence measures replace the old ones and CMS treats them as new measures with a weight of 1. The weight returns to 3 from the 2029 ratings. [CMS final rule, 88 FR 22120 at 22268, April 12, 2023](https://www.govinfo.gov/content/pkg/FR-2023-04-12/html/2023-07115.htm) Moving a measure from three to four stars increases its contribution to the weighted score wherever its weight is positive. The displayed overall rating can stay the same. [CMS 2027 Technical Notes, Attachment G](https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=146)
 
 Established Medicare Advantage contracts generally need at least four stars overall for the quality bonus to raise their payment benchmark, subject to county caps. The 2027 ratings inform 2028 MA quality bonuses. This program applies to Medicare Advantage. Stand-alone Part D plans receive no MA quality bonus, and CMS does not pay pharmacies a quality bonus for individual refills. [CMS 2027 Star Ratings fact sheet](https://www.cms.gov/newsroom/fact-sheets/2027-medicare-advantage-part-d-star-ratings) · [MedPAC March 2026 report, chapter 12](https://www.medpac.gov/wp-content/uploads/2026/03/Mar26_Ch12_MedPAC_Report_To_Congress_SEC.pdf)
 

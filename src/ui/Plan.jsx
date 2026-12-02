@@ -23,6 +23,7 @@ export const LANE_ROWS = [
   { key: 'overflow', label: "At risk, past this month's calls", tone: 'gold', noLink: true },
   { key: 'onTrack', label: 'On track', tone: 'calm', noLink: true },
   { key: 'lost', label: 'Below 80% for good this year', tone: 'muted' },
+  { key: 'notMeasured', label: 'Not in an adherence measure', tone: 'muted', noLink: true },
 ];
 
 function CutChart({ m, hist, scenarioRate = m.rate, extra = 0 }) {
@@ -108,7 +109,7 @@ export default function Plan({ data, go, pickup }) {
             `${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} would put ${h.short.toLowerCase()} adherence at ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
           {h && <p className="a-stand">Eligible members count when refills cover at least 80% of their treatment days by December 31.</p>}
           {pickup && <div className="a-actions pickup-entry"><PickupLink className="a-primary" row={pickup} /><PaymentReviewLink /></div>}
-          {h && <p className="a-why">Refill measures count triple for most Medicare Advantage drug contracts and can affect bonus eligibility. In a pilot, the plan would pay pharmacies when later claims confirm a refill gap closed and compare year-end adherence with usual outreach.</p>}
+          {h && <p className="a-why">CMS weights each refill measure 1 in the 2028 ratings these 2026 fills feed, and 3 again from 2029. In a pilot, the plan would pay pharmacies when later claims confirm a refill gap closed and compare year-end adherence with usual outreach.</p>}
           {!hm && measurePicker}
         </div>
         {h && hm && (
@@ -160,7 +161,7 @@ export default function Plan({ data, go, pickup }) {
                   <h3>{m.short}</h3>
                   <Stars n={m.star} size={13} />
                 </header>
-                <p className="a-tmeta">{m.weight === 3 ? 'Counts triple' : 'Counts once'} <span>·</span> <span className="num">{m.rate.toFixed(1)}%</span>{!m.higherIsBetter ? ', lower is better' : ''}</p>
+                <p className="a-tmeta"><span className="num">{m.rate.toFixed(1)}%</span>{!m.higherIsBetter ? ', lower is better' : ''}</p>
                 <Track m={m} hist={mk?.measures[m.id]?.hist} />
                 <footer>
                   <span>{savesLine(m, safety)}</span>
@@ -192,7 +193,7 @@ export default function Plan({ data, go, pickup }) {
         <dt>Adherence</dt><dd>December 31 projections use each member’s refill pattern through September 30. A pilot would test that assumption.</dd>
         <dt>Safety</dt><dd>Part-year rates through September 30.</dd>
         <dt>Cut points</dt><dd>The 2027 CMS cut points stand in for the 2028 ratings this year’s data feeds.</dd>
-        <dt>Weights</dt><dd>The three adherence measures each carry a weight of 3 in this fictional plan. For contracts serving only Puerto Rico, CMS gives all three a weight of zero. <a href="https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=146">CMS measure weights</a></dd>
+        <dt>Weights</dt><dd>Each adherence measure carried a weight of 3 in the 2027 ratings. In the 2028 ratings, their first year with risk adjustment, CMS weights them 1. The weight returns to 3 from 2029. For contracts serving only Puerto Rico it is zero. <a href="https://www.govinfo.gov/content/pkg/FR-2023-04-12/html/2023-07115.htm">CMS final rule, 88 FR 22268</a> <span>·</span> <a href="https://www.cms.gov/files/document/2027-star-ratings-technical-notes.pdf#page=146">2027 measure weights</a></dd>
         <dt>Bonus check</dt><dd>Established Medicare Advantage contracts generally need four stars overall for the quality bonus to raise their payment benchmark. Before pricing that possibility, rerun your overall rating with this measure one star higher and every other measure fixed. <a href="https://www.medpac.gov/wp-content/uploads/2026/03/Mar26_Ch12_MedPAC_Report_To_Congress_SEC.pdf">MedPAC quality bonus rules</a></dd>
       </dl>
     </div>

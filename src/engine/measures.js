@@ -4,6 +4,9 @@
 // The 2027 ratings are built on 2025 data. A 2026 plan year feeds the 2028 ratings, whose cut points
 // are not published yet, so the latest published cut points stand in for them.
 
+// Weights are the 2028 Star Ratings ones, the year a 2026 plan year feeds. The three adherence measures enter 2028 as
+// risk-adjusted measures, so CMS weights them 1 that year and 3 again from 2029. They carried 3 in 2027.
+// Source: CMS final rule, 88 FR 22120 at 22268 (April 12, 2023). See docs/SOURCES.md.
 export const YEAR = 2026;
 export const YEAR_DAYS = 365; // 2026 is not a leap year
 export const PDC_THRESHOLD = 0.8;
@@ -15,7 +18,7 @@ export const ADHERENCE = {
     id: 'D08',
     short: 'Diabetes',
     label: 'Diabetes medication refill coverage',
-    weight: 3,
+    weight: 1,
     higherIsBetter: true,
     cut: [86, 89, 91, 93], // percent needed for 2, 3, 4, 5 stars
     ingredients: [
@@ -29,7 +32,7 @@ export const ADHERENCE = {
     id: 'D09',
     short: 'Blood pressure',
     label: 'Blood pressure medication refill coverage (RAS antagonists)',
-    weight: 3,
+    weight: 1,
     higherIsBetter: true,
     cut: [84, 88, 90, 93],
     ingredients: [
@@ -43,7 +46,7 @@ export const ADHERENCE = {
     id: 'D10',
     short: 'Cholesterol',
     label: 'Cholesterol medication refill coverage (statins)',
-    weight: 3,
+    weight: 1,
     higherIsBetter: true,
     cut: [84, 88, 90, 93],
     ingredients: ['atorvastatin', 'rosuvastatin', 'simvastatin', 'pravastatin', 'lovastatin', 'pitavastatin'],

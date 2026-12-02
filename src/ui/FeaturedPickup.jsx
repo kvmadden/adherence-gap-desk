@@ -46,7 +46,7 @@ export function PickupEncounter({ row, member, store, plan, showcase = false }) 
             <summary><span className="chev" aria-hidden="true" />What would the plan pay for?</summary>
             <p>It would check the fill date and days supplied.</p>
             <p>The pilot would compare pickup help with usual outreach and count how many members in each group have refills covering at least 80% of their treatment days by December 31.</p>
-            <p>Annual refill measures count triple for most Medicare Advantage drug contracts. The overall rating determines bonus eligibility. A single refill earns no quality bonus.</p>
+            <p>CMS weights each annual refill measure 1 in the 2028 ratings and 3 again from 2029. The overall rating determines bonus eligibility. A single refill earns no quality bonus.</p>
             <div className="a-actions"><PaymentReviewLink gapId={row.id} /><a href="#/pharmacy?section=pilot">Read the pickup pilot terms</a></div>
           </details>
           <details className="pickup-more pickup-record">
