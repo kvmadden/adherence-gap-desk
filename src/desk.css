@@ -274,6 +274,7 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
   margin: 4px 0 0;
 }
 .chart-scale a, .foot a { color: var(--ink); text-underline-offset: .16em; }
+.chart-scale a { display: inline-flex; align-items: center; min-height: 44px; }
 .score-key {
   display: flex;
   flex-wrap: wrap;

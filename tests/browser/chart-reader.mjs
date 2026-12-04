@@ -168,6 +168,8 @@ test('chart keys describe the plotted marks and footer links reach the correct p
   assert.equal(await legend.locator('li').count(), 3);
   assert.match(await legend.innerText(), /Scenario score/);
   const source = page.locator('.chart-scale a');
+  const sourceBox = await source.boundingBox();
+  assert(sourceBox.height >= 44, `Chart source touch target is ${sourceBox.height}px high`);
   const foot = page.getByRole('contentinfo');
   assert.equal(await foot.getByRole('link', { name: 'CMS 2027 Star Ratings tables' }).getAttribute('href'), await source.getAttribute('href'));
   const pilot = foot.getByRole('link', { name: 'See the pilot design' });
