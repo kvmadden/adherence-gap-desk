@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { eventKey, readEvent, writeEvent } from './desk-event.js';
+import { openDetailOnPhone, returnToRow } from './list-navigation.js';
 import { Chip } from './bits.jsx';
 
 const ISSUE = {
@@ -25,29 +27,45 @@ const TONE = { D11: 'gold', D12: 'brick', D13: 'slate' };
 
 const patientCount = items => new Set(items.map(item => item.member)).size;
 
-export default function Safety({ data }) {
+export default function Safety({ data, params }) {
+  const detail = useRef(null);
+  const trigger = useRef(null);
+  const filter = params?.get('measure');
+  const activeFilter = Object.hasOwn(LABEL, filter) ? filter : null;
   const [i, setI] = useState(0);
-  const [queued, setQueued] = useState({});
+  const [queued, setQueued] = useState(() => Object.fromEntries(data.faxes.map(({ prescriber }) =>
+    [prescriber.id, Boolean(readEvent(eventKey(data.plan, 'fax-queue', prescriber.id)))])));
+  const [error, setError] = useState('');
   // Most serious first: opioid with benzo, then anticholinergic burden, then missing statins.
-  const faxes = useMemo(() => [...data.faxes].sort((a, b) => {
+  const faxes = useMemo(() => data.faxes.filter(f => !activeFilter || f.items.some(it => it.measure === activeFilter)).sort((a, b) => {
     const score = (f) => f.items.reduce((s, it) => s + SEVERITY[it.measure] * 10, 0) + f.items.length;
     return score(b) - score(a);
-  }), [data]);
-  const fax = faxes[i];
+  }), [data, activeFilter]);
+  const fax = faxes[i] || faxes[0];
+  async function queueFax() {
+    try {
+      await writeEvent(eventKey(data.plan, 'fax-queue', fax.prescriber.id), 'Queued');
+      setQueued(previous => ({ ...previous, [fax.prescriber.id]: true }));
+      setError('');
+    } catch {
+      setError('The draft could not be queued. Reopen the secure desk with browser storage enabled and try again.');
+    }
+  }
   const totals = useMemo(() => {
     const t = { D11: 0, D12: 0, D13: 0 };
-    for (const f of data.faxes) for (const it of f.items) t[it.measure]++;
+    for (const f of faxes) for (const it of f.items) t[it.measure]++;
     return t;
-  }, [data]);
+  }, [faxes]);
   const findings = Object.values(totals).reduce((a, b) => a + b, 0);
   const members = patientCount(faxes.flatMap(f => f.items));
   return (
     <div className="page safety">
       <section className="hero small">
         <h1>
-          The top {data.faxes.length} prescribers have {findings} findings for <span className="hl">{members} {members === 1 ? 'patient' : 'patients'}</span>.
+          Review {faxes.length} prescriber {faxes.length === 1 ? 'fax' : 'faxes'}
         </h1>
-        <p className="lede">One fax per prescriber, with the patient, the issue and one ask. Most serious first.</p>
+        <p className="lede">The drafts cover {findings} findings for <span className="hl">{members} {members === 1 ? 'patient' : 'patients'}</span>. Choose a prescriber to review the proposed requests.</p>
+        {activeFilter && <p className="filter">Prescribers with {SHORT_ISSUE[activeFilter].toLowerCase()}. <a href="#/safety">Show all prescribers</a></p>}
         <div className="chips">
           {data.safetyMeasures.map((m) => (
             <Chip key={m.id} tone={TONE[m.id]}>{LABEL[m.id]} <span className="mono">{totals[m.id]}</span></Chip>
@@ -61,7 +79,7 @@ export default function Safety({ data }) {
             const unit = patients === 1 ? 'patient' : 'patients';
             return (
               <li key={f.prescriber.id}>
-                <button className={k === i ? 'row on' : 'row'} aria-label={`Open safety fax for ${f.prescriber.name}, ${patients} ${unit}${queued[f.prescriber.id] ? ', queued' : ''}`} aria-describedby={`issues-${f.prescriber.id}`} onClick={() => setI(k)}>
+                <button ref={f === fax ? trigger : null} className={f === fax ? 'row on' : 'row'} aria-label={`Open safety fax for ${f.prescriber.name}, ${patients} ${unit}${queued[f.prescriber.id] ? ', queued' : ''}`} aria-describedby={`issues-${f.prescriber.id}`} aria-controls="selected-fax" aria-pressed={fax === f} onClick={() => { setI(k); setError(''); openDetailOnPhone(detail); }}>
                   <span className="who">
                     <strong>{f.prescriber.name}</strong>
                     <span className="sub">{f.prescriber.practice}</span>
@@ -79,16 +97,21 @@ export default function Safety({ data }) {
             );
           })}
         </ol>
-        <section className="detail faxwrap">
+        <section className="detail faxwrap" id="selected-fax" aria-label="Selected fax" tabIndex={-1} ref={detail}>
           {fax && (
             <>
-              <button className="primary" onClick={() => setQueued({ ...queued, [fax.prescriber.id]: true })} disabled={queued[fax.prescriber.id]}>
+              <button className="back link" onClick={() => returnToRow(trigger)}>Back to prescribers</button>
+              <header className="dhead fax-head">
+                <div><p className="doc-type">Draft fax</p><h2>{fax.prescriber.name}</h2></div>
+                <button className="primary" onClick={queueFax} disabled={queued[fax.prescriber.id]}>
                 {queued[fax.prescriber.id] ? 'In the fax queue' : 'Add to fax queue'}
-              </button>
+                </button>
+              </header>
+              {error && <p role="alert">{error}</p>}
               <div className="fax">
                 <div className="faxtop">
                   <span className="mono">FAX</span>
-                  <span className="mono">Page 1 of 1</span>
+                  <span className="mono">Medication review</span>
                 </div>
                 <dl>
                   <dt>To</dt><dd>{fax.prescriber.name}, {fax.prescriber.practice}</dd>

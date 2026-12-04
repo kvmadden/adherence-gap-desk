@@ -35,4 +35,39 @@ describe('pre-billing review of an enrolled refill gap', () => {
     expect(result[0].claim.settlements).toHaveLength(2);
     expect(result.slice(1).every(row => row.status === 'Duplicate')).toBe(true);
   });
+
+  it.each([{ daysSupply: 15 }, { daysSupply: 90 }, { memberId: 'OTHER' },
+    { drug: 'different' }, { measure: 'D09' }, { fillDay: fill.fillDay - 1 }])(
+    'holds inconsistent settlement details in either order: %o', change => {
+      const other = { ...fill, ...change };
+      const forward = run({}, [fill, other]);
+      expect(forward).toMatchObject({ status: 'Conflict', outcome: 'Unresolved', units: 0 });
+      expect(forward.reason).toContain('claim ID');
+      expect(run({}, [other, fill])).toEqual(forward);
+    },
+  );
+
+  it('uses only evidence posted by the review date', () => {
+    const later = { ...fill, daysSupply: 15, postedDay: fill.postedDay + 1 };
+    expect(run({ fileThrough: fill.postedDay }, [later, fill])).toMatchObject({ status: 'Payable', units: 1 });
+    expect(run({ fileThrough: later.postedDay }, [later, fill])).toMatchObject({ status: 'Conflict', units: 0 });
+  });
+
+  it('can use a separate qualifying ID while another ID is disputed or reversed', () => {
+    const conflict = { ...fill, daysSupply: 90 };
+    const separate = { ...fill, claimId: 'SEPARATE' };
+    for (const other of [conflict, { kind: 'reversed', claimId: fill.claimId, postedDay: fill.postedDay + 1 }]) {
+      const events = [fill, other, separate];
+      const result = run({}, events);
+      expect(result).toMatchObject({ status: 'Payable', units: 1, claim: { settlements: [separate] } });
+      expect(run({}, [...events].reverse())).toEqual(result);
+    }
+  });
+
+  it('requires the claim identity even when the staff entry documents an authorized request', () => {
+    const entry = { ...gap.entry, fax: { to: 'Sample prescriber' }, reply: { authorization: '90 days' } };
+    for (const events of [[], [{ ...fill, claimId: '' }], [{ ...fill, claimId: undefined }]]) {
+      expect(run({ entry }, events)).toMatchObject({ status: 'Unmatched', outcome: 'Open', units: 0 });
+    }
+  });
 });

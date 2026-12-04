@@ -1,4 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { eventKey, readEvent, writeEvent } from './desk-event.js';
+import { PickupLink } from './FeaturedPickup.jsx';
 import { CoverageStrip, Chip } from './bits.jsx';
 import { dayLabel, pct, BARRIER_LABEL, LANES, firstName } from './format.js';
 
@@ -71,16 +73,26 @@ const spareDays = (m, asOf) => (m.callBy == null ? '' : Math.max(0, m.callBy - a
 
 const OUTCOMES = ['Reached, fix agreed', 'Reached, declined', 'Left a message', 'Wrong number'];
 // What the pharmacist actually found. A pilot compares this with the desk's guess.
-const FOUND = ['Refill routine', 'Cost', 'Pharmacy logistics', 'Side effects', 'Therapy changed', 'Something else'];
+const FOUND = ['Refill routine', 'Cost', 'Pharmacy logistics', 'Side effects', 'Therapy changed', 'Something else', 'No barrier reported'];
 
-function LogCall({ id, logged, setLogged }) {
+function LogCall({ id, plan }) {
+  const key = eventKey(plan, 'call', id);
+  const [saved, setSaved] = useState(() => readEvent(key));
   const [open, setOpen] = useState(false);
   const [outcome, setOutcome] = useState(null);
-  if (logged[id]) return <p className="logged"><span className="tag teal">Logged</span> {logged[id]}</p>;
-  const save = (text) => { setLogged({ ...logged, [id]: text }); setOpen(false); setOutcome(null); };
+  const [error, setError] = useState('');
+  if (saved) return <p className="logged" role="status"><span className="tag teal">Plan call logged</span> {saved.outcome}</p>;
+  async function save(text) {
+    try {
+      setSaved(await writeEvent(key, text));
+    } catch {
+      setError('The call could not be saved. Reopen the secure desk with browser storage enabled and try again.');
+    }
+  }
   return (
     <div className="logwrap">
-      <button className="primary" onClick={() => setOpen(!open)} aria-expanded={open}>Log call outcome</button>
+      <button className="primary" onClick={() => { setOpen(!open); setOutcome(null); setError(''); }} aria-expanded={open}>Log call outcome</button>
+      {error && <p role="alert">{error}</p>}
       {open && !outcome && (
         <div className="choices" role="group" aria-label="Call outcome">
           {OUTCOMES.map((o) => (
@@ -112,7 +124,6 @@ export default function SaveList({ data, params, go }) {
   const detail = useRef(null);
   const trigger = useRef(null);
   const Detail = mobile ? 'dialog' : 'section';
-  const [logged, setLogged] = useState({});
   const [lane, setLane] = useState(params.get('lane') || 'save');
   useEffect(() => setLane(params.get('lane') || 'save'), [params.get('lane')]);
   const measure = params.get('measure');
@@ -147,7 +158,7 @@ export default function SaveList({ data, params, go }) {
           <h1 className="h2">{lane === 'save' ? `${rows.length} calls, least time to spare first` : LANES.find((l) => l.key === lane)?.label}</h1>
           <p className="sub">{LANES.find((l) => l.key === lane)?.hint}</p>
         </div>
-        <div className="seg" role="tablist">
+        <div className="seg" role="tablist" aria-label="Call groups">
           {LANES.map((l) => (
             <button key={l.key} role="tab" aria-selected={lane === l.key} className={lane === l.key ? 'segbtn on' : 'segbtn'} onClick={() => setLane(l.key)}>
               {l.label} <span className="mono">{data.laneCounts[l.key] || 0}</span>
@@ -203,10 +214,11 @@ export default function SaveList({ data, params, go }) {
                 {lane === 'save' && (
                   <>
                     <p className="opener">One call to {firstName(current.name)} covers every medicine below.</p>
-                    <LogCall id={current.id} logged={logged} setLogged={setLogged} />
+                    <LogCall key={current.id} id={current.id} plan={data.plan} />
                   </>
                 )}
               </div>
+              <PickupLink row={current} className="member-pickup" />
               {current.measures
                 .filter((r) => r.lane !== 'excluded' || r.reason)
                 .sort((a, b) => (a.lane === lane ? -1 : 0) - (b.lane === lane ? -1 : 0))

@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ChartTooltips } from './ui/ChartValues.jsx';
 import PaymentReview from './ui/PaymentReview.jsx';
+import NextShift from './ui/NextShift.jsx';
 import Plan from './ui/Plan.jsx';
 import SaveList from './ui/SaveList.jsx';
 import Safety from './ui/Safety.jsx';
 import Formulary from './ui/Formulary.jsx';
 import { featuredPickup, PickupEncounter, PICKUP_HREF } from './ui/FeaturedPickup.jsx';
+import { retainTabEntry, startShowcase } from './ui/pickup-entry.js';
 import { isShowcase } from './ui/showcase.js';
 import Pilot from './ui/Pilot.jsx';
 import Pharmacy, { PharmacyPilotLink } from './ui/Pharmacy.jsx';
@@ -28,39 +30,51 @@ const SHOWCASE = isShowcase(window.location.search);
 
 function initialRoute() {
   // The showcase starts on Thomas's pickup. After that the hash routes as usual.
-  if (SHOWCASE && !window.location.hash) {
-    window.history.replaceState(null, '', window.location.pathname + window.location.search + PICKUP_HREF);
-  }
+  if (SHOWCASE) startShowcase(window.location.hash || PICKUP_HREF);
   return readHash();
 }
 
 export default function App() {
   const [data, setData] = useState(null);
+  const [loadIssue, setLoadIssue] = useState('');
   const [route, setRoute] = useState(initialRoute);
   const { tab, params } = route;
   const pickup = featuredPickup(data?.pharmacy);
   const openPickup = tab === 'pharmacy' && pickup && params.get('pickup') === pickup.id;
-  const showcase = SHOWCASE && openPickup;
+  const shift = openPickup && params.get('section') === 'shift';
+  const showcase = SHOWCASE && openPickup && !shift;
   const reviewing = tab === 'plan' && params.get('section') === 'verification';
-  const viewTitle = reviewing ? 'Pickup payment review' : openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
+  const viewTitle = shift ? 'Thomas’s next shift' : reviewing ? 'Pickup payment review' : openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
     : tab === 'pilot' || tab === 'proof' ? 'Call pilot' : TABS.find(item => item.key === tab)?.label;
   useEffect(() => {
     document.title = viewTitle ? `Stars Desk · ${viewTitle}` : 'Stars Desk';
   }, [viewTitle]);
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/desk.json`).then((r) => r.json()).then(setData);
+    let mounted = true;
+    async function load() {
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}data/desk.json`);
+        if (!response.ok) throw new Error();
+        const desk = await response.json();
+        if (!mounted) return;
+        try { await retainTabEntry(desk.plan, featuredPickup(desk.pharmacy)); }
+        catch { if (mounted) setLoadIssue('An older pickup note could not be retained for another visit. Keep its original tab open and allow browser storage.'); }
+        if (mounted) setData(desk);
+      } catch { if (mounted) setLoadIssue('The fictional desk could not open. Reload to try again.'); }
+    }
+    load();
     const on = () => setRoute(readHash());
     window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    return () => { mounted = false; window.removeEventListener('hashchange', on); };
   }, []);
   const go = (tab, params) => {
     const q = params ? `?${new URLSearchParams(params)}` : '';
     window.location.hash = `/${tab}${q}`;
     window.scrollTo(0, 0);
   };
-  if (!data) return <div className="loading">Opening the desk</div>;
+  if (!data) return <div className="loading">{loadIssue || 'Opening the desk'}</div>;
   return (
-    <ChartTooltips><div className={openPickup ? (showcase ? 'app pickup-focus showcase' : 'app pickup-focus') : 'app'}>
+    <ChartTooltips><div className={openPickup && !shift ? (showcase ? 'app pickup-focus showcase' : 'app pickup-focus') : 'app'}>
       <header className="top">
         <a className="brand" href="#/plan" aria-label="Stars Desk home">
           <img src={`${import.meta.env.BASE_URL}star.svg`} alt="" width="28" height="28" />
@@ -74,13 +88,16 @@ export default function App() {
         </nav>
       </header>
       <main>
+        {loadIssue && <p role="alert">{loadIssue}</p>}
         {tab === 'plan' && (reviewing
           ? <PaymentReview data={data} pickup={pickup} selectedId={params.get('gap')} />
           : <Plan data={data} go={go} pickup={pickup} />)}
         {tab === 'list' && <SaveList data={data} params={params} go={go} />}
         {tab === 'safety' && <Safety data={data} params={params} />}
         {tab === 'formulary' && <Formulary data={data} params={params} />}
-        {tab === 'pharmacy' && (openPickup
+        {tab === 'pharmacy' && (shift
+          ? <NextShift pickup={pickup} plan={data.plan} history={data.members[pickup.id].measures.find(item => item.drug === pickup.drug)} />
+          : openPickup
           ? <PickupEncounter row={pickup} member={data.members[pickup.id]} store={data.pharmacy.store} plan={data.plan} showcase={showcase} />
           : <Pharmacy data={data} pickup={pickup} section={params.get('section')} />)}
         {(tab === 'pilot' || tab === 'proof') && <Pilot data={data} />}
