@@ -527,6 +527,7 @@ test('a recorded plan call survives reopening and an unfinished call stays with 
     assert.equal(await desk.getByRole('group', { name: 'Barrier found on the call' }).count(), 0);
     await desk.getByRole('button', { name: 'Log call outcome' }).click();
     await desk.getByRole('button', { name: 'Left a message' }).click();
+    await desk.locator('.logged').waitFor();
     await desk.reload();
     await members.nth(1).click();
     assert.match(await desk.locator('.logged').innerText(), /Left a message/);
@@ -552,6 +553,7 @@ test('phone selections open the fax and January change and return to their sourc
     await desk.goto(base + '#/safety');
     await desk.locator('button.row').nth(1).click();
     await desk.getByRole('button', { name: 'Add to fax queue' }).click();
+    await desk.getByRole('button', { name: 'In the fax queue' }).waitFor();
     await desk.reload();
     assert.doesNotMatch(await desk.locator('button.row').first().getAttribute('aria-label'), /queued/);
     assert.match(await desk.locator('button.row').nth(1).getAttribute('aria-label'), /queued/);
