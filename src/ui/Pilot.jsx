@@ -3,14 +3,14 @@ import React from 'react';
 // How a plan would prove the desk works. No outcome claim is made before a pilot.
 const CARDS = [
   {
-    title: 'What the demo logs',
+    title: 'Recorded at the call',
     lines: ['Call outcome, including whether a reached member agreed to a fix', 'Barrier found when the pharmacist reaches the member'],
-    note: 'The demo clears the log on refresh. The pilot would keep each call record and add the specific fix offered and the follow-up date.',
+    note: 'Reopen a member in this browser to see the saved outcome. A pilot would also record which fix was offered and when follow-up is due.',
   },
   {
-    title: 'What it answers',
+    title: 'Measured by the plan',
     lines: [
-      'Main: share of members at 80% PDC on December 31, by arm, using the CMS rules',
+      'Share of assigned members whose refills cover at least 80% of treatment days by December 31',
       'Saves per 100 calls',
       "How often the desk's barrier guess matched what the pharmacist found",
       'How close the year-end projection came',
@@ -53,11 +53,11 @@ export default function Pilot({ data }) {
   return (
     <div className="page pilot">
       <section className="hero small">
-        <p className="eyebrow">No outcome claim yet</p>
+        <p className="a-kicker">Proposed call pilot</p>
         <h1>
-          The test that would <span className="hl">prove it</span>.
+          Which call list improves year-end refill coverage?
         </h1>
-        <p className="lede">A two-arm pilot against the team's current call list, measured the way CMS measures it.</p>
+        <p className="lede">Give each arm the same call budget. Compare everyone assigned to the current list with everyone assigned to Stars Desk, including members the team never reaches.</p>
       </section>
 
       <ol className="pflow" aria-label="Pilot design">
@@ -84,7 +84,7 @@ export default function Pilot({ data }) {
         <li className="parrow" aria-hidden="true">→</li>
         <li className="pstep">
           <span className="mono">Dec 31</span>
-          <strong>Share at 80% PDC, by arm</strong>
+          <strong>Share reaching 80% coverage</strong>
         </li>
       </ol>
 

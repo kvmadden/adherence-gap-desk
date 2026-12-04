@@ -1,17 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ADHERENCE } from '../engine/measures.js';
 import { reviewInvoice } from '../engine/payment-review.js';
-import { exampleTerms, sampleGaps, sampleClaims } from '../data/invoice-examples.js';
+import { exampleTerms, sampleGaps, sampleClaims, pickupGap } from '../data/invoice-examples.js';
 import { dayLabel } from './format.js';
 import { entryTime, pickupEntryKey, readEntry } from './pickup-entry.js';
 import { PickupLink } from './FeaturedPickup.jsx';
 
+import { choiceFor } from './pickup-options.js';
+import { followUps } from './shift-options.js';
 import { reviewHref } from './PaymentReviewLink.jsx';
 
 function Evidence({ line, pickup, history, plan, titleRef, backToLines }) {
   const { gap, signed, claim, outcome, status, reason, units, end } = line;
   const entry = gap.entry;
   const fill = claim?.settlements[0];
+  const shift = followUps[entry?.shift?.action];
   const reversed = claim?.reversals[0];
   const isThomas = gap.id === pickup.id;
   const pastUncovered = history.periodDays - (plan.yearDays - plan.asOf) - history.covered;
@@ -20,6 +23,7 @@ function Evidence({ line, pickup, history, plan, titleRef, backToLines }) {
       <p className="review-caption">Selected refill gap · {gap.id}</p>
       <h2 ref={titleRef} tabIndex={-1}>{gap.name}</h2>
       <p>{gap.drug} · {ADHERENCE[gap.measure].label} ({gap.measure})</p>
+      <p className="gap-decision"><strong>{status}</strong> · {units} fee {units === 1 ? 'unit' : 'units'}</p>
     </header>
     <dl className="gap-terms">
       <dt>Member</dt><dd>{gap.memberId} · {gap.enrolled ? 'Enrolled in sample pilot' : 'Enrollment unconfirmed'}</dd>
@@ -32,17 +36,19 @@ function Evidence({ line, pickup, history, plan, titleRef, backToLines }) {
           <p className="source-quote">{entry.conversation.service}</p>
           <p>{entry.channel} · {dayLabel(entry.day)}, {entry.year}</p>
           <p>{entry.conversation.by} · {entry.conversation.staffId}<br />Entered <time dateTime={entry.conversation.at}>{entryTime.format(new Date(entry.conversation.at))}</time></p>
-          {isThomas && <p>Thomas preferred {entry.conversation.days} days. {entry.conversation.tripsReported ? 'He reported that monthly trips were hard.' : 'No barrier was recorded.'}</p>}
-          {entry.fax && <p>Separate fax entry to {entry.fax.to} for the longer supply. {entry.fax.by} · {entry.fax.staffId} · <time dateTime={entry.fax.at}>{entryTime.format(new Date(entry.fax.at))}</time>. Reply pending.</p>}
-        </> : <p>{isThomas && !entry ? 'No conversation logged in this tab.' : 'No attributable pickup entry for this gap.'}</p>}
+          {isThomas && <p>Thomas’s choice · {choiceFor(entry).logged} {entry.conversation.tripsReported ? 'He reported that monthly trips were hard.' : 'No barrier was recorded.'}</p>}
+          {entry.fax && <p>Separate fax entry to {entry.fax.to} for the longer supply. {entry.fax.by} · {entry.fax.staffId} · <time dateTime={entry.fax.at}>{entryTime.format(new Date(entry.fax.at))}</time>. {shift ? 'Office receipt acknowledged. Signed quantity still pending.' : 'Reply pending.'}</p>}
+          {shift && <p>Next-shift handoff · {shift.label}. {shift.owner} · {shift.due}. <a href={`#/pharmacy?pickup=${pickup.id}&section=shift`}>Read the handoff</a></p>}
+        </> : <p>{isThomas && !entry ? 'No conversation logged in this browser.' : 'No attributable pickup entry for this gap.'}</p>}
         {isThomas && <PickupLink row={pickup} />}
       </li>
       <li>
         <h3>Adjudicated claim</h3>
         {fill ? <>
           <p><strong>{fill.claimId}</strong> · {fill.memberId}<br />{fill.drug} · {fill.measure}</p>
-          <p>Filled {dayLabel(fill.fillDay)} for {fill.daysSupply} days. Settlement posted {dayLabel(fill.postedDay)}.{reversed && <> Reversal posted {dayLabel(reversed.postedDay)} before billing.</>}</p>
-          {claim.settlements.length > 1 && <p>The file repeated the same claim. Repeat rows add zero additional units.</p>}
+          {status === 'Conflict' ? <><p>The file gives different values for the same claim.</p>
+            <ul>{claim.settlements.map((row, i) => <li key={i}>{row.memberId} · {row.drug} · {row.measure} · {dayLabel(row.fillDay)} · {row.daysSupply} days · posted {dayLabel(row.postedDay)}</li>)}</ul></> : <p>Filled {dayLabel(fill.fillDay)} for {fill.daysSupply} days. Settlement posted {dayLabel(fill.postedDay)}.{reversed && <> Reversal posted {dayLabel(reversed.postedDay)} before billing.</>}</p>}
+          {status !== 'Conflict' && claim.settlements.length > 1 && <p>The file repeated the same claim. Repeat rows add zero additional units.</p>}
         </> : <p>No later fill matches this gap in the available file.</p>}
         <small>Claims through {dayLabel(gap.fileThrough)}, {gap.year}.</small>
       </li>
@@ -77,11 +83,9 @@ export default function PaymentReview({ data, pickup, selectedId }) {
   const heading = useRef(null);
   const evidence = useRef(null);
   const ledger = useRef(null);
-  const clicked = useRef(false);
   const history = data.members[pickup.id].measures.find(item => item.drug === pickup.drug);
   const entry = readEntry(pickupEntryKey(data.plan, pickup));
-  const thomas = { id: pickup.id, memberId: pickup.id, name: pickup.name, drug: pickup.drug, day: pickup.next, measure: history.measure,
-    year: data.plan.year, enrolled: null, fileThrough: data.plan.asOf - 1, entry };
+  const thomas = pickupGap(pickup, data.plan, history, entry);
   const lines = reviewInvoice([...sampleGaps, thomas], sampleClaims, exampleTerms);
   const selected = lines.find(line => line.gap.id === selectedId) || (entry ? lines.find(line => line.gap.id === pickup.id) : lines[0]);
   const units = lines.reduce((sum, line) => sum + line.units, 0);
@@ -98,8 +102,7 @@ export default function PaymentReview({ data, pickup, selectedId }) {
     row.scrollIntoView({ block: 'center' });
   }
   useEffect(() => {
-    if (clicked.current) showEvidence();
-    clicked.current = false;
+    if (selectedId && selected.gap.id === selectedId) showEvidence();
   }, [selectedId]);
   return <article className="page review-page">
     <header className="review-intro">
@@ -116,14 +119,13 @@ export default function PaymentReview({ data, pickup, selectedId }) {
             <th scope="row"><a href={reviewHref(line.gap.id)} aria-label={'Inspect ' + line.gap.name}
               aria-current={selected === line ? 'true' : undefined} onClick={() => {
                 if (selectedId === line.gap.id) showEvidence();
-                else clicked.current = true;
               }}>{line.gap.name}</a></th>
             <td>{line.signed ? 'Signed' : 'Missing'}</td><td><span className={'outcome-mark ' + (line.outcome === 'Confirmed fill' ? 'confirmed' : '')} aria-hidden="true" />{line.outcome}</td><td className="fee-units">{line.units}<small>{line.status}</small></td>
           </tr>)}</tbody>
           <tfoot><tr><th colSpan="3" scope="row">Billable pickup gaps</th><td className="fee-units">{units}</td></tr></tfoot>
         </table>
         <InvoiceTotal units={units} />
-        <p className="review-note">The sample members are worked examples with synthetic later claims. Thomas uses the desk’s existing refill history and any pickup note saved in this tab.</p>
+        <p className="review-note">The sample members are worked examples with synthetic later claims. Thomas uses the desk’s existing refill history and any pickup note saved in this browser.</p>
       </div>
       <Evidence line={selected} pickup={pickup} history={history} plan={data.plan} titleRef={evidence} backToLines={backToLines} />
     </div>

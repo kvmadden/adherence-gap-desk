@@ -41,7 +41,7 @@ The desk makes no outcome claim yet. This is the test that would earn one.
 
 1. **October 1.** Take members who can still reach 80% on at least one adherence measure.
 2. **Randomize** them into two arms with the same number of calls. Arm A gets the team's current list and script. Arm B gets the desk's list and matched fix.
-3. **Log every call.** The demo records the outcome, including whether a reached member agreed to a fix, and asks for a barrier on reached calls. The log clears on refresh. The pilot would retain each call record and add the specific fix offered and the follow-up date.
+3. **Log every call.** The demo records the outcome, including whether a reached member agreed to a fix, and asks for a barrier on reached calls. The saved outcome reopens for that member in the same browser. The pilot would retain each call record and add the specific fix offered and the follow-up date.
 4. **December 31.** Compare the share of each arm at 80% PDC, using the CMS rules on the plan's own claims.
 
 The pilot also measures saves per 100 calls, how often the desk's barrier guess matched what the pharmacist found, and how close the year-end projection came. Size it before the first call from the plan's own prior-year rate for members like these, and set the margin that would justify adopting the desk in advance. Both arms keep the plan's standard reminders, pharmacists can override the list, and no member is denied a clinical call.

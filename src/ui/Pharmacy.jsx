@@ -133,8 +133,8 @@ export default function Pharmacy({ data, section, pickup }) {
           <p className="a-kicker">{ph.store}</p>
           <h1 id="pharmacy-overview-title">{ph.reach.counter} members have a refill due here in the next 30 days</h1>
           <p className="a-stand">Each has a refill or safety issue to review. If monthly trips make refills hard, ask whether the member prefers a 30- or 90-day supply.</p>
-          <p className="a-why">The plan would pay the pharmacy for agreed refill gaps that later claims confirm were closed. One paid claim shows dispensing. The pilot would test whether pickup help improves coverage over the year.</p>
           <div className="a-actions pickup-entry"><PickupLink row={pickup} className="a-primary" /><PharmacyPilotLink /></div>
+          <p className="a-why">The plan would pay the pharmacy for agreed refill gaps that later claims confirm were closed. One paid claim shows dispensing. The pilot would test whether pickup help improves coverage over the year.</p>
         </div>
         <figure className="a-fig f-cal">
           <figcaption>
@@ -182,7 +182,11 @@ export default function Pharmacy({ data, section, pickup }) {
 
       <section className="a-deal">
         <h2 id={PHARMACY_PILOT} tabIndex={-1}>Pharmacy encounter pilot</h2>
-        <p className="lede">In October, randomly assign members with an open adherence gap and a refill due at this store to two groups. Both receive the plan's usual outreach. Only the second group gets a pickup flag so the pharmacist can offer help at the counter.</p>
+        <p className="lede">Of the {ph.reach.counter} members forecast to pick up, some have only a safety flag. Enroll members with an open adherence gap and a refill due here. Choose one qualifying measure per member under a rule set in advance, then randomly assign each member to one of two groups.</p>
+        <div className="pilot-arms" aria-label="Comparison groups">
+          <div><h3>Usual outreach</h3><p>The plan continues its usual calls and reminders.</p></div>
+          <div><h3>Usual outreach + pickup flag</h3><p>The pharmacist also sees the flag and can offer help at pickup.</p></div>
+        </div>
         <div className="a-cols">
           {PILOT_STEPS.map((c) => (
             <div key={c.title}>
@@ -197,7 +201,11 @@ export default function Pharmacy({ data, section, pickup }) {
         <p className="lede">Count a qualifying fill once per agreed gap. Link its claim identifier to that gap so repeat contacts, duplicate claims or a resubmitted file cannot earn another fee. Reconcile later reversals. Earlier days without supply stay in the annual adherence calculation.</p>
         <div className="a-actions"><PaymentReviewLink /></div>
         <h3>February readout</h3>
-        <p className="lede">Once December claims settle, compare the share reaching 80% coverage in each group. Count everyone as assigned, including missed pickups. If pickup help beats usual outreach, calculate the extra cost per additional member reaching 80%, including pharmacy fees. Review pharmacist minutes and pickup waits in both groups before expanding.</p>
+        <div className="readout-pair">
+          <section><h4>Store records</h4><p>Count flagged pickups, completed conversations, declined offers and prescriber contacts. Track pharmacist minutes and pickup waits in both groups.</p></section>
+          <section><h4>Plan compares</h4><p>For each group, divide members reaching 80% coverage on their assigned measure by everyone assigned to that group. Include missed pickups and declined offers. Read the result after December claims settle.</p></section>
+        </div>
+        <p>If the pickup group has a higher rate, use the measured difference and actual costs, including fees and staff time, to estimate cost per additional member reaching 80%. Review uncertainty and workload before expanding.</p>
       </section>
 
       <details className="a-more">

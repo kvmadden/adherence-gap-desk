@@ -52,7 +52,8 @@ export function PickupEncounter({ row, member, store, plan, showcase = false }) 
           <details className="pickup-more pickup-record">
             <summary><span className="chev" aria-hidden="true" />View the pickup record</summary>
             <p><strong>Imported claims through {dayLabel(plan.asOf - 1)}</strong></p>
-            {lastFill && <p>Last {row.drug} fill on {dayLabel(lastFill[0])} for {lastFill[1]} days. The diabetes adherence record shows {history.covered} covered days through the last claims update.</p>}
+            {lastFill && <p>Last {row.drug} fill on {dayLabel(lastFill[0])} for {lastFill[1]} days. The diabetes adherence record shows {history.covered} covered days over {history.periodDays - (plan.yearDays - plan.asOf)} eligible treatment days through {dayLabel(plan.asOf - 1)}.</p>}
+            <a href={`#/list?member=${encodeURIComponent(row.id)}`}>Open {name}’s plan call record</a>
             {statin && <p><strong>{statin.label}.</strong> {statin.action}</p>}
           </details>
           <a className="pickup-schedule" href="#/pharmacy">Full pickup schedule</a>

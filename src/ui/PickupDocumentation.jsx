@@ -1,17 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { pickupEntryKey, readEntry, entryTime } from './pickup-entry.js';
+import { pickupEntryKey, readEntry, retainTabEntry, updateEntry, entryTime } from './pickup-entry.js';
+import { CHOICES, choiceFor } from './pickup-options.js';
+import { followUps } from './shift-options.js';
 import { dayLabel, firstName } from './format.js';
 
 const PHARMACIST = { by: 'Pickup pharmacist', staffId: 'DEMO-RPH-01' };
-// Each answer maps to a refill fix the desk already offers: keep 30 days, 90 days, auto-refill or plan mail order.
-// Mail order fills 90 days here, so it also needs a 90-day prescription.
-const CHOICES = [
-  { key: 'keep', days: 30, answer: '“I’d like to keep 30 days.”', response: 'Keep his 30-day refill schedule. Offer auto-refill only if he wants it.', logged: 'Prefers to keep 30 days.' },
-  { key: 'ninety', days: 90, answer: '“Could you ask for 90 days?”', response: 'Offer to request a 90-day prescription from his prescriber. Keep the current schedule unless the prescriber authorizes a change.', logged: 'Asked the pharmacy to request 90 days.' },
-  { key: 'auto', days: 30, answer: '“Can you refill it automatically?”', response: 'Set up auto-refill on his current 30-day schedule. He keeps picking it up here.', logged: 'Asked for auto-refill on 30 days.' },
-  { key: 'mail', days: 90, answer: '“Could it come by mail instead?”', response: 'Offer plan mail order. It needs a 90-day prescription, so offer to request one from his prescriber.', logged: 'Asked for plan mail order with 90 days.' },
-];
-const choiceFor = (entry) => CHOICES.find(c => c.key === entry.conversation.choice) || CHOICES.find(c => c.days === entry.conversation.days);
 function EnteredBy({ event }) {
   return <small className="entry-credit">
     {event.by} · {event.staffId || 'Staff ID unrecorded'}<br />
@@ -22,7 +15,8 @@ function EnteredBy({ event }) {
 function Receipt({ entry, claimsThrough, heading, contactHeading, logFax, prescriber }) {
   const { conversation, fax } = entry;
   const longer = conversation.days === 90;
-  const next = fax
+  const savedShift = followUps[entry.shift?.action];
+  const next = savedShift ? `${savedShift.owner}: ${savedShift.task} ${savedShift.due}.` : fax
     ? 'Next-shift pharmacist: check the prescriber inbox at the start of the next shift. Keep the current schedule unless a change is authorized.'
     : longer ? 'Pickup pharmacist: send the request to the prescriber by the end of this shift.'
       : 'Pickup pharmacist: check the dispensing record for today’s usual refill by the end of this shift.';
@@ -39,10 +33,11 @@ function Receipt({ entry, claimsThrough, heading, contactHeading, logFax, prescr
       <div className="pickup-followup">
         <h3>Next check</h3>
         <p>{next}</p>
+        {fax && <a href={`#/pharmacy?pickup=${encodeURIComponent(entry.memberId)}&section=shift`}>Open next shift</a>}
       </div>
       {longer && (fax ? <div className="pickup-contact">
         <h3 ref={contactHeading} tabIndex={-1}>Prescriber contact logged</h3>
-        <p>Fax to {fax.to} requesting a 90-day {entry.drug} prescription. Awaiting reply.</p>
+        <p>Fax to {fax.to} requesting a 90-day {entry.drug} prescription. {savedShift ? 'Office receipt acknowledged. Signed quantity still pending.' : 'Awaiting reply.'}</p>
         <EnteredBy event={fax} />
       </div> : <div className="pickup-contact">
         <p>No prescriber contact logged. After faxing {prescriber} in this example, record that action separately.</p>
@@ -52,7 +47,7 @@ function Receipt({ entry, claimsThrough, heading, contactHeading, logFax, prescr
         <h3>Claim check pending</h3>
         <p>No matching later fill. The imported claims end {dayLabel(claimsThrough)}. The plan reviewer checks the next settled claims file.</p>
       </div>
-      <small className="entry-credit">Saved in this browser tab. Reopen Thomas’s pickup to read the same note.</small>
+      <small className="entry-credit">Reopen Thomas’s pickup in this browser to read the saved record.</small>
     </section>
   );
 }
@@ -74,21 +69,31 @@ export default function PickupDocumentation({ row, history, plan, showcase = fal
     pendingFocus.current = null;
   }, [entry]);
 
-  function save(updated, focus) {
+  useEffect(() => {
+    if (showcase) return;
+    retainTabEntry(key).catch(() => setError('This earlier note is available in its original tab. Browser storage could not retain it for a later visit.'));
+    const refresh = () => setEntry(readEntry(key));
+    window.addEventListener('storage', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [key, showcase]);
+
+  async function save(update, focus) {
     try {
-      sessionStorage.setItem(key, JSON.stringify(updated));
+      const updated = await updateEntry(key, update);
       pendingFocus.current = focus;
       setEntry(updated);
       setError('');
     } catch {
-      setError('This tab could not save the entry. Allow browser storage and try again.');
+      setError('This browser could not save the entry. Allow browser storage and try again.');
     }
   }
 
   function logConversation() {
-    const existing = readEntry(key);
-    if (existing) { setEntry(existing); return; }
-    save({
+    save(current => current || {
       memberId: row.id, drug: row.drug, measure: history?.measure, year: plan.year, day: row.next, channel: 'At the counter',
       conversation: {
         at: new Date().toISOString(), ...PHARMACIST, days: supply, choice: choice.key, tripsReported,
@@ -98,9 +103,9 @@ export default function PickupDocumentation({ row, history, plan, showcase = fal
   }
 
   function logFax() {
-    const saved = readEntry(key) || entry;
-    if (!saved || saved.conversation.days !== 90 || saved.fax) return;
-    save({ ...saved, fax: { at: new Date().toISOString(), ...PHARMACIST, to: prescriber } }, contactHeading);
+    save(current => current?.conversation.days === 90 && !current.fax
+      ? { ...current, fax: { at: new Date().toISOString(), ...PHARMACIST, to: prescriber } }
+      : current, contactHeading);
   }
 
   return <div className="pickup-doc">
@@ -121,7 +126,7 @@ export default function PickupDocumentation({ row, history, plan, showcase = fal
         </div>
         {choice && <div className="pickup-attest">
           <label><input type="checkbox" checked={tripsReported} onChange={e => setTripsReported(e.target.checked)} />Thomas also said monthly trips were hard.</label>
-          <p>Check only if he gave that reason. Log the conversation after discussing both refill options at the counter.</p>
+          <p>Check only if he gave that reason. Log the conversation after discussing the refill options at the counter.</p>
           <button type="button" className="a-primary" onClick={logConversation}>Log pickup conversation</button>
         </div>}
       </section>}

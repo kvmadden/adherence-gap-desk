@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { openDetailOnPhone, returnToRow } from './list-navigation.js';
 import { Chip } from './bits.jsx';
 
 const SHORT = { D08: 'Diabetes', D09: 'Blood pressure', D10: 'Cholesterol' };
 
 export default function Formulary({ data }) {
+  const detail = useRef(null);
+  const trigger = useRef(null);
   const [i, setI] = useState(0);
   const c = data.changes[i];
   const total = data.changes.reduce((s, x) => s + x.count, 0);
@@ -12,9 +15,9 @@ export default function Formulary({ data }) {
     <div className="page formulary">
       <section className="hero small">
         <h1>
-          January changes touch {total} members. <span className="hl">{high} have no room</span> for a gap.
+          Review {data.changes.length} January coverage changes
         </h1>
-        <p className="lede">They are behind or within two weeks of missing 80%. Reach them and their prescribers before January 1.</p>
+        <p className="lede">Of {total} member and medicine pairs affected, {high} are already below the annual target or have less than 15 days to spare. Contact those members and their prescribers first.</p>
       </section>
       <ol className="timeline" aria-label="What happens when">
           {data.timeline.map((t, k) => (
@@ -28,7 +31,7 @@ export default function Formulary({ data }) {
         <ol className="rows">
           {data.changes.map((x, k) => (
             <li key={x.drug}>
-              <button className={k === i ? 'row on' : 'row'} onClick={() => setI(k)}>
+              <button ref={k === i ? trigger : null} className={k === i ? 'row on' : 'row'} aria-controls="selected-change" aria-pressed={k === i} onClick={() => { setI(k); openDetailOnPhone(detail); }}>
                 <span className="who">
                   <strong>{x.drug}</strong>
                   <span className="sub">{x.change}</span>
@@ -41,9 +44,10 @@ export default function Formulary({ data }) {
             </li>
           ))}
         </ol>
-        <section className="detail">
+        <section className="detail" id="selected-change" aria-label="Selected coverage change" tabIndex={-1} ref={detail}>
           {c && (
             <>
+              <button className="back link" onClick={() => returnToRow(trigger)}>Back to changes</button>
               <div className="dhead">
                 <h2>{c.drug}: {c.change.toLowerCase()}</h2>
                 <p className="sub">{SHORT[c.measure]} · suggested switch: {c.alternatives.join(' or ')}</p>
@@ -66,7 +70,7 @@ export default function Formulary({ data }) {
               </article>
               <article className="mcard notice">
                 <header>
-                  <h3>Member letter</h3>
+                  <h3>Sample member letter</h3>
                   <Chip tone="teal">Reads at grade {Math.round(c.grade)}</Chip>
                 </header>
                 <pre>{c.notice}</pre>

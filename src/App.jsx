@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChartTooltips } from './ui/ChartValues.jsx';
 import PaymentReview from './ui/PaymentReview.jsx';
+import NextShift from './ui/NextShift.jsx';
 import Plan from './ui/Plan.jsx';
 import SaveList from './ui/SaveList.jsx';
 import Safety from './ui/Safety.jsx';
@@ -40,9 +41,10 @@ export default function App() {
   const { tab, params } = route;
   const pickup = featuredPickup(data?.pharmacy);
   const openPickup = tab === 'pharmacy' && pickup && params.get('pickup') === pickup.id;
-  const showcase = SHOWCASE && openPickup;
+  const shift = openPickup && params.get('section') === 'shift';
+  const showcase = SHOWCASE && openPickup && !shift;
   const reviewing = tab === 'plan' && params.get('section') === 'verification';
-  const viewTitle = reviewing ? 'Pickup payment review' : openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
+  const viewTitle = shift ? 'Thomas’s next shift' : reviewing ? 'Pickup payment review' : openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
     : tab === 'pilot' || tab === 'proof' ? 'Call pilot' : TABS.find(item => item.key === tab)?.label;
   useEffect(() => {
     document.title = viewTitle ? `Stars Desk · ${viewTitle}` : 'Stars Desk';
@@ -60,7 +62,7 @@ export default function App() {
   };
   if (!data) return <div className="loading">Opening the desk</div>;
   return (
-    <ChartTooltips><div className={openPickup ? (showcase ? 'app pickup-focus showcase' : 'app pickup-focus') : 'app'}>
+    <ChartTooltips><div className={openPickup && !shift ? (showcase ? 'app pickup-focus showcase' : 'app pickup-focus') : 'app'}>
       <header className="top">
         <a className="brand" href="#/plan" aria-label="Stars Desk home">
           <img src={`${import.meta.env.BASE_URL}star.svg`} alt="" width="28" height="28" />
@@ -80,7 +82,9 @@ export default function App() {
         {tab === 'list' && <SaveList data={data} params={params} go={go} />}
         {tab === 'safety' && <Safety data={data} params={params} />}
         {tab === 'formulary' && <Formulary data={data} params={params} />}
-        {tab === 'pharmacy' && (openPickup
+        {tab === 'pharmacy' && (shift
+          ? <NextShift pickup={pickup} plan={data.plan} history={data.members[pickup.id].measures.find(item => item.drug === pickup.drug)} />
+          : openPickup
           ? <PickupEncounter row={pickup} member={data.members[pickup.id]} store={data.pharmacy.store} plan={data.plan} showcase={showcase} />
           : <Pharmacy data={data} pickup={pickup} section={params.get('section')} />)}
         {(tab === 'pilot' || tab === 'proof') && <Pilot data={data} />}

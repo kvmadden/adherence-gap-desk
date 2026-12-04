@@ -173,7 +173,7 @@ test('chart keys describe the plotted marks and footer links reach the correct p
   const pilot = foot.getByRole('link', { name: 'See the pilot design' });
   await pilot.focus();
   await page.keyboard.press('Enter');
-  await page.getByRole('heading', { name: 'What the demo logs' }).waitFor();
+  await page.getByRole('heading', { name: 'Recorded at the call' }).waitFor();
 
   await page.getByRole('navigation').getByRole('link', { name: 'Store' }).click();
   const groups = page.getByRole('list', { name: 'Members by next pharmacy contact' });
@@ -435,7 +435,7 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     const evidence = p.getByRole('region', { name: 'Evidence for this gap' });
     await inspect('Thomas').tap();
     await evidence.getByRole('heading', { name: 'Thomas Brannigan' }).waitFor();
-    assert.match(await evidence.innerText(), /no conversation logged in this tab/i);
+    assert.match(await evidence.innerText(), /no conversation logged in this browser/i);
     await inspect('Avery').tap();
     await evidence.getByRole('heading', { name: 'Avery Lane' }).waitFor();
     assert.match(await evidence.innerText(), /DEMO-RPH-02/);
@@ -510,4 +510,47 @@ test('Thomas’s pickup page fits without scrolling and keeps payment detail and
       assert.deepEqual(size, { h: height, w: width }, `${width}x${height} must not scroll`);
     } finally { await p.close(); }
   }
+});
+
+test('a recorded plan call survives reopening and an unfinished call stays with its member', async () => {
+  const desk = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  try {
+    await desk.goto(base + '#/list');
+    const members = desk.locator('button.row');
+    await members.first().click();
+    await desk.getByRole('button', { name: 'Log call outcome' }).click();
+    await desk.getByRole('button', { name: 'Reached, fix agreed' }).click();
+    await members.nth(1).click();
+    assert.equal(await desk.getByRole('group', { name: 'Barrier found on the call' }).count(), 0);
+    await desk.getByRole('button', { name: 'Log call outcome' }).click();
+    await desk.getByRole('button', { name: 'Left a message' }).click();
+    await desk.reload();
+    await members.nth(1).click();
+    assert.match(await desk.locator('.logged').innerText(), /Left a message/);
+    await members.first().click();
+    assert.equal(await desk.locator('.logged').count(), 0);
+  } finally { await desk.close(); }
+});
+
+test('phone selections open the fax and January change and return to their source row', async () => {
+  const desk = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    for (const [route, back] of [['safety', 'Back to prescribers'], ['formulary', 'Back to changes']]) {
+      await desk.goto(base + '#/' + route);
+      const selected = desk.locator('button.row').nth(1);
+      await selected.click();
+      const button = desk.getByRole('button', { name: back });
+      await button.waitFor({ timeout: 3000 });
+      const box = await button.boundingBox();
+      assert(box.y >= 0 && box.y + box.height < 844);
+      await button.click();
+      assert(await selected.evaluate(el => el === document.activeElement));
+    }
+    await desk.goto(base + '#/safety');
+    await desk.locator('button.row').nth(1).click();
+    await desk.getByRole('button', { name: 'Add to fax queue' }).click();
+    await desk.reload();
+    assert.doesNotMatch(await desk.locator('button.row').first().getAttribute('aria-label'), /queued/);
+    assert.match(await desk.locator('button.row').nth(1).getAttribute('aria-label'), /queued/);
+  } finally { await desk.close(); }
 });
