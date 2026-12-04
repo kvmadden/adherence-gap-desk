@@ -15,7 +15,7 @@ The ranking weights and the projection are planning guesses. The projection's on
 
 ## Real plans
 
-The bars show scores for contracts CMS rated as Medicare Advantage drug plans, including drug-offering Section 1876 Cost contracts. Gold marks a rounded score one percentage point below the next measure star. In CMS’s final 2027 ratings, 385 of 567 contracts with an adherence score were that close on at least one of the three refill measures. This count cannot show how close any contract was to an overall quality bonus.
+The bars show scores for contracts CMS rated as Medicare Advantage drug plans, including drug-offering Section 1876 Cost contracts. Gold marks a rounded score one percentage point below a published score cutoff, before contract-specific exceptions. In CMS’s final 2027 ratings, 385 of 567 contracts with an adherence score were that close on at least one of the three refill measures. This count cannot show how close any contract was to an overall quality bonus.
 
 Before pricing a possible bonus, the buyer should recalculate its own overall rating with the adherence measure one star higher and every other measure fixed. A measure gain can raise the weighted score while leaving the overall rating in the same band. [Weights and bonus rules](SOURCES.md#measure-rules-weights-and-cut-points)
 
@@ -27,13 +27,13 @@ The desk makes no outcome claim before a pilot.
 
 - **Population.** On October 1, members who can still reach 80% on at least one adherence measure.
 - **Design.** Randomize members into two arms with equal call capacity. Arm A: the team's current list and script. Arm B: the desk's list and matched fix. Both arms keep the plan's standard refill reminders. Pharmacists can override the list, and no member is denied a clinical call.
-- **Main outcome.** Share of each arm at or above 80% PDC on December 31, computed with the CMS rules on the plan's own claims once December claims settle.
-- **Other outcomes.** Saves per 100 calls. Reach rate. How often the desk's barrier guess matched the barrier the pharmacist found on the call (the first real test of the rulebook). How close the year-end projection came for the arm-A members.
+- **Main outcome.** Choose one qualifying measure per member before assignment. Divide the number reaching 80% PDC on that measure by everyone assigned to the arm, including members never reached. Apply the CMS rules to the plan’s year-end claims after December settlements.
+- **Other outcomes.** Members reached per 100 call attempts. How often the desk's barrier guess matched the barrier the pharmacist found on the call (the first real test of the rulebook). How close the year-end projection came for the arm-A members.
 - **Logging.** In the demo, a reached call records whether the member agreed to a fix and which barrier the pharmacist found. Other calls record only the outcome. The saved outcome reopens for that member in the same browser. The pilot would retain the entries and add the specific fix offered and the follow-up date.
-- **Sizing and decision.** Before the first call, size the arms from the plan's own prior-year rate for members like these, and set the smallest difference that would justify adopting the desk. If the desk arm does not clear it, the barrier log shows whether the ranking or the fix fell short.
+- **Sizing and decision.** Before the first call, size the arms from the plan's own prior-year rate for members like these, and set the smallest difference that would justify adopting the desk. If the desk arm does not clear it, use contact and barrier records to select the next test. The trial estimates the combined effect of the list and script.
 - **Timeline.** Calls in October, readout in February.
 
-The separate pickup pilot would randomize eligible members to usual outreach with or without the pharmacy’s help. The plan would pay the pharmacy for agreed gaps confirmed closed in later claims. A paid refill shows dispensing. Annual adherence requires enough covered days over the full treatment period. To decide whether to expand, compare the added pharmacy fees and operating costs with the additional members reaching 80% versus usual outreach. Include pharmacist minutes and pickup waits in the decision.
+The separate pickup pilot would randomize eligible members to usual outreach with or without the pharmacy’s help. The proposed fee requires an enrolled member, an attributable pickup service and a qualifying settled claim. A paid refill shows dispensing. Annual adherence requires enough covered days over the full treatment period. To decide whether to expand, compare the added pharmacy fees and operating costs with the additional members reaching 80% versus usual outreach. Include pharmacist minutes and pickup waits in the decision.
 
 ## The simulator
 

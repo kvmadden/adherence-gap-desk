@@ -229,7 +229,7 @@ test('both plan entries lead to the pickup questions and their separate claims c
     const opening = page.locator('.a-open.plan');
     assert.match(await opening.getByRole('heading', { level: 1 }).innerText(), /13 more members.*diabetes adherence.*4 stars/i);
     assert.match(await opening.locator('.a-stand').innerText(), /eligible members.*refills cover at least 80%.*December 31/i);
-    assert.match(await opening.locator('.a-why').innerText(), /would pay pharmacies when later claims confirm a refill gap closed.*usual outreach/);
+    assert.match(await opening.locator('.a-why').innerText(), /fee requires enrollment, a signed service and a qualifying settled fill.*usual outreach/);
     assert.match(await opening.locator('.market-fact').innerText(), /385 of 567\s+contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure/);
     await opening.getByRole('link', { name: 'Open Thomas’s pickup' }).click();
     await page.getByRole('heading', { name: 'Thomas Brannigan’s pickup' }).waitFor();
@@ -328,7 +328,7 @@ test('the first pickup link opens the scheduled patient and lets him choose befo
   assert.equal(await record.innerText(), originalRecord);
   assert.equal(await encounter.locator('.pickup-payment').innerText(), payment);
   assert.doesNotMatch(await encounter.getByRole('status').innerText(), /gap closed|earned|dispensed|approved|prescription sent/i);
-  assert.match(await encounter.innerText(), /later claims show the agreed refill gap closed[\s\S]*fill date and days supplied/i);
+  assert.match(await encounter.innerText(), /signed pickup service and a qualifying settled fill[\s\S]*fill date and days supplied/i);
   assert.match(await encounter.innerText(), /80%.*treatment days/i);
   assert.match(await encounter.innerText(), /overall rating determines bonus eligibility.*single refill earns no quality bonus/i);
   await page.goBack();
@@ -438,10 +438,15 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     const evidence = p.getByRole('region', { name: 'Evidence for this gap' });
     await inspect('Thomas').tap();
     await evidence.getByRole('heading', { name: 'Thomas Brannigan' }).waitFor();
-    assert.match(await evidence.innerText(), /no conversation logged in this browser/i);
+    const rules = evidence.getByRole('list', { name: 'Fee requirements' });
+    assert.match(await rules.innerText(), /Enrollment unconfirmed/i);
+    assert.match(await rules.innerText(), /No later fill matches this gap/i);
+    assert.match(await rules.innerText(), /No conversation logged in this browser/i);
+    assert.equal(await evidence.locator('details').getAttribute('open'), null);
     await inspect('Avery').tap();
     await evidence.getByRole('heading', { name: 'Avery Lane' }).waitFor();
     assert.match(await evidence.innerText(), /DEMO-RPH-02/);
+    await evidence.getByText('Inspect the source records', { exact: true }).tap();
     assert.match(await evidence.innerText(), /DEMO-CLM-41/);
     assert.match(await evidence.innerText(), /Oct 4.*30 days/is);
     assert.match(await evidence.innerText(), /repeat.*zero additional units/is);
@@ -456,7 +461,8 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     assert(await avery.evaluate(el => el === document.activeElement && el.getBoundingClientRect().top >= document.querySelector('.top').getBoundingClientRect().bottom));
     await inspect('Casey').tap();
     await evidence.getByRole('heading', { name: 'Casey Reed' }).waitFor();
-    assert.match(await evidence.innerText(), /Confirmed fill · 0 fee units/);
+    assert.match(await evidence.locator('.ruling').innerText(), /Held[\s\S]*0 fee units/);
+    assert.match(await rules.innerText(), /Settled · Oct 7/);
     assert.match(await evidence.innerText(), /attributable pickup entry is still missing/);
     await inspect('Morgan').tap();
     await evidence.getByRole('heading', { name: 'Morgan Vale' }).waitFor();
@@ -475,6 +481,7 @@ test('plan invoice links reconcile Thomas’s same-tab work and independent samp
     await link.tap();
     assert.match(await evidence.innerText(), /Thomas Brannigan/);
     assert.match(await evidence.innerText(), /DEMO-RPH-01/);
+    await evidence.getByText('Inspect the source records', { exact: true }).tap();
     assert.match(await evidence.innerText(), /Dr. Joseph Salgado/);
     assert.match(await evidence.innerText(), /No later fill/);
     assert.equal(await evidence.getByRole('heading', { name: 'Pending' }).count(), 1);
@@ -492,7 +499,7 @@ test('the showcase is Thomas’s pickup question with four answers and one plan-
       assert.match(await p.getByRole('heading', { level: 1 }).innerText(), /Thomas Brannigan’s pickup/);
       assert.equal(await p.getByRole('radio').count(), 4);
       assert.equal(await p.locator(':checked').count(), 0);
-      assert.equal(await p.locator('.pickup-pays').innerText(), 'The plan would pay the pharmacy only when later claims show the agreed refill gap closed.');
+      assert.equal(await p.locator('.pickup-pays').innerText(), 'The pilot would pay once for a signed pickup service and a qualifying settled fill for an enrolled member.');
       assert.equal(await p.locator('details[open]').count(), 0);
       const size = await p.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth }));
       assert.deepEqual(size, { h: height, w: width }, `${width}x${height} must not scroll`);

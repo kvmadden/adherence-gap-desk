@@ -43,8 +43,9 @@ for (const [width, height] of [[1440, 900], [430, 932], [390, 844]]) {
       await page.getByRole('link', { name: 'Review Thomas’s claim' }).click();
       const evidence = page.getByRole('region', { name: 'Evidence for this gap' });
       if (width < 500) assert.equal(await evidence.getByRole('heading', { name: 'Thomas Brannigan' }).evaluate(el => el === document.activeElement), true);
+      assert.match(await evidence.locator('.ruling').innerText(), /Pending[\s\S]*0 fee units/);
+      await evidence.getByText('Inspect the source records', { exact: true }).click();
       assert.match(await evidence.innerText(), /next.shift/i);
-      assert.match(await evidence.innerText(), /Open · 0 fee units/);
       assert.match(await evidence.innerText(), /No later fill/);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     } finally { await context.close(); }
@@ -131,6 +132,7 @@ test('separate pickup and showcase visits preserve the original signed choice', 
       await p.getByRole('button', { name: 'Save handoff' }).click();
       await p.getByRole('heading', { name: 'Handoff saved' }).waitFor();
       await p.getByRole('link', { name: 'Review Thomas’s claim' }).click();
+      await p.getByText('Inspect the source records', { exact: true }).click();
       assert.match(await p.locator('.review-evidence').innerText(), /Next-shift handoff/);
       await p.goto(original);
       await p.getByRole('heading', { name: 'Pickup conversation logged' }).waitFor();

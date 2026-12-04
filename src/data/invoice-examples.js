@@ -1,3 +1,4 @@
+import { PICKUP_CHANNEL } from '../engine/payment-review.js';
 // Only these worked examples have illustrative post-visit claims.
 // Thomas's example uses the saved pickup entry and the desk's pre-visit import.
 export const exampleTerms = { windowDays: 7, minDaysSupply: 30 };
@@ -17,7 +18,7 @@ function sampleGap(person, staffId, at, service) {
   const { memberId, drug, measure, day } = person;
   return {
     ...person, year: 2026, enrolled: true, fileThrough: 303,
-    entry: { memberId, drug, measure, day, year: 2026, channel: 'At the counter',
+    entry: { memberId, drug, measure, day, year: 2026, channel: PICKUP_CHANNEL,
       conversation: { by: 'Pickup pharmacist', staffId, at, service } },
   };
 }

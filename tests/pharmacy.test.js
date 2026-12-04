@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { reachAt, memberGaps, counterAction, pickupCalendar, COUNTER_DAYS } from '../src/engine/pharmacy.js';
+import { reachAt, memberGaps, counterAction, pickupCalendar, pickupScreen, COUNTER_DAYS } from '../src/engine/pharmacy.js';
 
 const f = (day, ds, pharmacy, drug = 'lisinopril', measure = 'D09') => ({ day, daysSupply: ds, pharmacy, ingredients: [drug], measure });
 
@@ -61,4 +61,16 @@ describe('plan-wide reach', async () => {
     expect(planReach([f(10, 30, 'Grove Pharmacy')], 273)).toBe('none');
     expect(planReach([f(250, 30, 'Harbor Pharmacy', 'oxycodone', 'opioid')], 273)).toBe('none');
   });
+});
+
+it('screens each forecast member once across overlapping refill and safety flags', () => {
+  const rows = [['safety', 'save', 'save'], ['new-start', 'safety'], ['safety']];
+  expect(pickupScreen(rows.map(lanes => ({ gaps: lanes.map(lane => ({ lane })) }))))
+    .toEqual({ existing: 1, newStart: 1, safety: 1 });
+});
+
+it('includes the last calendar day and excludes the day after the 30-day forecast', () => {
+  const expected = offset => reachAt('Sunrise Pharmacy', [f(272, offset + 1, 'Sunrise Pharmacy')], 273).reach;
+  expect(expected(29)).toBe('counter');
+  expect(expected(30)).toBe('phone');
 });

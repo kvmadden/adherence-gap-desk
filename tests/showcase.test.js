@@ -34,7 +34,7 @@ describe('showcase', () => {
   it('renders Thomas’s pickup question, four answers, the plan-pays line and closed detail rows', () => {
     const html = render(true);
     expect(html).toContain('Thomas Brannigan’s pickup');
-    expect(html).toContain('<p class="pickup-pays">The plan would pay the pharmacy only when later claims show the agreed refill gap closed.</p>');
+    expect(html).toContain('<p class="pickup-pays">The pilot would pay once for a signed pickup service and a qualifying settled fill for an enrolled member.</p>');
     expect(html).not.toContain('<details class="pickup-more pickup-payment" open');
     expect(html.match(/type="radio"/g)).toHaveLength(4);
     for (const answer of ['keep 30 days', 'ask for 90 days', 'refill it automatically', 'come by mail']) expect(html).toContain(answer);

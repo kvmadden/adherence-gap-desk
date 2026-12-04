@@ -414,9 +414,6 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .review-evidence { border-top: 4px solid var(--teal); padding-top: 12px; }
 .review-caption { margin: 0 0 8px; color: var(--teal); font-weight: 600; font-size: .875rem; }
 .review-evidence header > p:last-child { margin: 0; }
-.gap-terms { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 16px 0; font-size: .9375rem; }
-.gap-terms dt { color: var(--muted); }
-.gap-terms dd { margin: 0; }
 .source-trace { list-style: none; margin: 24px 0; padding: 0 0 0 8px; }
 .source-trace li { position: relative; border-left: 1px solid var(--line); padding: 0 0 20px 20px; }
 .source-trace li:last-child { border-color: transparent; padding-bottom: 0; }
@@ -596,3 +593,33 @@ html:root .faxwrap .fax-head { width: 100%; display: flex; align-items: center; 
   .pilot-arms, .readout-pair { grid-template-columns: minmax(0,1fr); gap: 8px; }
   .review-page .review-spread { padding-top: 16px; }
 }
+
+/* Individual fee decisions share the same evidence and source files as the invoice. */
+.ruling { margin-top: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--ink); color: var(--surface); border-bottom: 4px solid var(--near-cut); }
+.ruling[data-payable="true"] { border-color: var(--teal); }
+.ruling-label { margin: 0 0 4px; font-size: .875rem; }
+.ruling h3 { color: inherit; margin: 0; font: 600 1.75rem/1.1 var(--serif); }
+.ruling-units { margin: 0; white-space: nowrap; font-size: .875rem; }
+.ruling-units strong { font: 500 2.5rem/1 'IBM Plex Mono', monospace; vertical-align: baseline; }
+.fee-requirements { list-style: none; margin: 0; padding: 0; }
+.fee-requirements li { display: grid; grid-template-columns: minmax(6rem,.65fr) minmax(0,1.35fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.fee-requirements li span { color: var(--muted); }
+.fee-requirements strong { font-weight: 600; }
+.ruling-reason { margin: 12px 0; line-height: 1.45; }
+.review-window { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 12px; background: var(--teal-soft); }
+.review-window span { display: block; color: var(--ink); font-size: .8125rem; line-height: 1.4; }
+.review-source { margin-top: 12px; border-block: 1px solid var(--line); }
+.review-source summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-block: 12px; }
+.review-source .source-trace { margin: 12px 0 16px; }
+
+.pilot-screen { max-width: 48rem; margin: 16px 0; padding: 16px; border-block: 2px solid var(--ink); background: var(--surface); }
+.pilot-screen figcaption strong { display: block; font: 600 1.5rem/1.2 var(--serif); }
+.pilot-screen figcaption span { color: var(--muted); font-size: .9375rem; }
+.screen-bar { display: flex; gap: 2px; height: 16px; margin-block: 12px; }
+.screen-bar span { flex-basis: 0; }
+.screen-bar [data-group="existing"] { background: var(--teal); }
+.screen-bar [data-group="newStart"] { background: var(--near-cut); }
+.screen-bar [data-group="safety"] { background: var(--muted); }
+.pilot-screen dl { margin: 0; }
+.pilot-screen dl div { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-block: 4px; }
+.pilot-screen dd { margin: 0; font: 600 1.05rem/1.4 'IBM Plex Mono', monospace; }

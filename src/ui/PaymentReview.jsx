@@ -11,53 +11,66 @@ import { followUps } from './shift-options.js';
 import { reviewHref } from './PaymentReviewLink.jsx';
 
 function Evidence({ line, pickup, history, plan, titleRef, backToLines }) {
-  const { gap, signed, claim, outcome, status, reason, units, end } = line;
+  const { gap, signed, claim, status, reason, units, end } = line;
   const entry = gap.entry;
   const fill = claim?.settlements[0];
   const shift = followUps[entry?.shift?.action];
   const reversed = claim?.reversals[0];
   const isThomas = gap.id === pickup.id;
   const pastUncovered = history.periodDays - (plan.yearDays - plan.asOf) - history.covered;
+  const check = followUps[entry?.shiftCheck?.action];
+  const fillEvidence = !fill ? 'No later fill matches this gap.'
+    : reversed ? 'Reversed before billing.'
+    : claim.conflicts.length ? 'Settlement rows disagree.'
+    : `Settled · ${dayLabel(fill.fillDay)} · ${fill.daysSupply} days supplied`;
   return <section className="review-evidence" aria-label="Evidence for this gap">
     <header>
       <p className="review-caption">Selected refill gap · {gap.id}</p>
       <h2 ref={titleRef} tabIndex={-1}>{gap.name}</h2>
       <p>{gap.drug} · {ADHERENCE[gap.measure].label} ({gap.measure})</p>
-      <p className="gap-decision"><strong>{status}</strong> · {units} fee {units === 1 ? 'unit' : 'units'}</p>
     </header>
-    <dl className="gap-terms">
-      <dt>Member</dt><dd>{gap.memberId} · {gap.enrolled ? 'Enrolled in sample pilot' : 'Enrollment unconfirmed'}</dd>
-      <dt>{isThomas ? 'Illustrative refill window' : 'Agreed refill window'}</dt><dd>{dayLabel(gap.day)} to {dayLabel(end)} · at least {exampleTerms.minDaysSupply} days supplied</dd>
-    </dl>
-    <ol className="source-trace">
-      <li>
-        <h3>Pharmacy entry</h3>
-        {signed ? <>
-          <p className="source-quote">{entry.conversation.service}</p>
-          <p>{entry.channel} · {dayLabel(entry.day)}, {entry.year}</p>
-          <p>{entry.conversation.by} · {entry.conversation.staffId}<br />Entered <time dateTime={entry.conversation.at}>{entryTime.format(new Date(entry.conversation.at))}</time></p>
-          {isThomas && <p>Thomas’s choice · {choiceFor(entry).logged} {entry.conversation.tripsReported ? 'He reported that monthly trips were hard.' : 'No barrier was recorded.'}</p>}
-          {entry.fax && <p>Separate fax entry to {entry.fax.to} for the longer supply. {entry.fax.by} · {entry.fax.staffId} · <time dateTime={entry.fax.at}>{entryTime.format(new Date(entry.fax.at))}</time>. {shift ? 'Office receipt acknowledged. Signed quantity still pending.' : 'Reply pending.'}</p>}
-          {shift && <p>Next-shift handoff · {shift.label}. {shift.owner} · {shift.due}. <a href={`#/pharmacy?pickup=${pickup.id}&section=shift`}>Read the handoff</a></p>}
-        </> : <p>{isThomas && !entry ? 'No conversation logged in this browser.' : 'No attributable pickup entry for this gap.'}</p>}
-        {isThomas && <PickupLink row={pickup} />}
-      </li>
-      <li>
-        <h3>Adjudicated claim</h3>
-        {fill ? <>
-          <p><strong>{fill.claimId}</strong> · {fill.memberId}<br />{fill.drug} · {fill.measure}</p>
-          {status === 'Conflict' ? <><p>The file gives different values for the same claim.</p>
-            <ul>{claim.settlements.map((row, i) => <li key={i}>{row.memberId} · {row.drug} · {row.measure} · {dayLabel(row.fillDay)} · {row.daysSupply} days · posted {dayLabel(row.postedDay)}</li>)}</ul></> : <p>Filled {dayLabel(fill.fillDay)} for {fill.daysSupply} days. Settlement posted {dayLabel(fill.postedDay)}.{reversed && <> Reversal posted {dayLabel(reversed.postedDay)} before billing.</>}</p>}
-          {status !== 'Conflict' && claim.settlements.length > 1 && <p>The file repeated the same claim. Repeat rows add zero additional units.</p>}
-        </> : <p>No later fill matches this gap in the available file.</p>}
-        <small>Claims through {dayLabel(gap.fileThrough)}, {gap.year}.</small>
-      </li>
-      <li>
-        <h3>{status}</h3>
-        <p><strong>{outcome} · {units} fee {units === 1 ? 'unit' : 'units'}</strong></p>
-        <p>{reason}</p>
-      </li>
-    </ol>
+    <div className="ruling" data-payable={units > 0}>
+      <div><p className="ruling-label">Fee decision for this pickup</p><h3>{status}</h3></div>
+      <p className="ruling-units"><strong>{units}</strong> fee {units === 1 ? 'unit' : 'units'}</p>
+    </div>
+    <ul className="fee-requirements" aria-label="Fee requirements">
+      <li><span>Pickup service</span><strong>{signed ? `Signed · ${entry.conversation.staffId}` : isThomas && !entry ? 'No conversation logged in this browser.' : 'Staff entry missing'}</strong></li>
+      <li><span>Pilot roster</span><strong>{gap.enrolled === true ? 'Enrollment confirmed' : gap.enrolled === false ? 'Outside enrolled group' : 'Enrollment unconfirmed'}</strong></li>
+      <li><span>Settled fill</span><strong>{fillEvidence}</strong></li>
+    </ul>
+    <p className="ruling-reason">{reason}</p>
+    <div className="review-window">
+      <div><strong>Claims through {dayLabel(gap.fileThrough)}</strong><span>File cutoff · {gap.year}</span></div>
+      <div><strong>{dayLabel(gap.day)} to {dayLabel(end)}</strong><span>{isThomas ? 'Illustrative' : 'Agreed'} window · {exampleTerms.minDaysSupply}+ days supplied</span></div>
+    </div>
+    <details className="review-source" key={gap.id}>
+    <summary>Inspect the source records</summary>
+      <ol className="source-trace">
+        <li>
+          <h3>Pharmacy entry</h3>
+          {signed ? <>
+            <p className="source-quote">{entry.conversation.service}</p>
+            <p>{entry.channel} · {dayLabel(entry.day)}, {entry.year}</p>
+            <p>{entry.conversation.by} · {entry.conversation.staffId}<br />Entered <time dateTime={entry.conversation.at}>{entryTime.format(new Date(entry.conversation.at))}</time></p>
+            {isThomas && <p>Thomas’s choice · {choiceFor(entry).logged} {entry.conversation.tripsReported ? 'He reported that monthly trips were hard.' : 'No barrier was recorded.'}</p>}
+            {entry.fax && <p>Separate fax entry to {entry.fax.to} for the longer supply. {entry.fax.by} · {entry.fax.staffId} · <time dateTime={entry.fax.at}>{entryTime.format(new Date(entry.fax.at))}</time>. {shift ? 'Office receipt acknowledged. Signed quantity still pending.' : 'Reply pending.'}</p>}
+            {shift && <p>Next-shift handoff · {shift.label}. {shift.owner} · {shift.due}. <a href={`#/pharmacy?pickup=${pickup.id}&section=shift`}>Read the handoff</a></p>}
+            {check && <p>{check.recorded}. Signed quantity still pending.</p>}
+          </> : <p>{isThomas && !entry ? 'No conversation logged in this browser.' : 'No attributable pickup entry for this gap.'}</p>}
+          {isThomas && <PickupLink row={pickup} />}
+        </li>
+        <li>
+          <h3>Adjudicated claim</h3>
+          {fill ? <>
+            <p><strong>{fill.claimId}</strong> · {fill.memberId}<br />{fill.drug} · {fill.measure}</p>
+            {status === 'Conflict' ? <><p>The file gives different values for the same claim.</p>
+              <ul>{claim.settlements.map((row, i) => <li key={i}>{row.memberId} · {row.drug} · {row.measure} · {dayLabel(row.fillDay)} · {row.daysSupply} days · posted {dayLabel(row.postedDay)}</li>)}</ul></> : <p>Filled {dayLabel(fill.fillDay)} for {fill.daysSupply} days. Settlement posted {dayLabel(fill.postedDay)}.{reversed && <> Reversal posted {dayLabel(reversed.postedDay)} before billing.</>}</p>}
+            {status !== 'Conflict' && claim.settlements.length > 1 && <p>The file repeated the same claim. Repeat rows add zero additional units.</p>}
+          </> : <p>No later fill matches this gap in the available file.</p>}
+          <small>Claims through {dayLabel(gap.fileThrough)}, {gap.year}.</small>
+        </li>
+      </ol>
+    </details>
     <button className="back-to-lines" type="button" onClick={backToLines}>Back to invoice lines</button>
     {isThomas && <p className="review-note">Thomas’s refill history still contains {history.covered} covered days and {pastUncovered} earlier days without supply.</p>}
   </section>;
@@ -74,7 +87,7 @@ function InvoiceTotal({ units }) {
       <div className="rate-input"><span aria-hidden="true">$</span><input id="fee-rate" type="text" inputMode="decimal" placeholder="Enter rate" value={rate}
         aria-invalid={Boolean(clean && !valid)} aria-describedby="invoice-math" onChange={event => setRate(event.target.value)} /></div>
     </div>
-    <p id="invoice-math" aria-live="polite">{valid ? <><small>Draft invoice total</small><strong>{units} × {money(cents)} = {money(units * cents)}</strong></>
+    <p id="invoice-math" aria-live="polite">{valid ? <><small>Sample invoice total</small><strong>{units} × {money(cents)} = {money(units * cents)}</strong></>
       : clean ? 'Enter a nonnegative dollar rate with up to two decimal places.' : <><strong>{units} billable {units === 1 ? 'unit' : 'units'}</strong><small>Enter a proposed rate to price the invoice.</small></>}</p>
   </div>;
 }
@@ -108,7 +121,7 @@ export default function PaymentReview({ data, pickup, selectedId }) {
     <header className="review-intro">
       <p className="a-kicker">Fictional plan · Illustrative October invoice</p>
       <h1 ref={heading} tabIndex={-1}>Pickup payment review</h1>
-      <p>A qualifying settled fill closes the agreed refill gap. Before paying a fee, the plan also checks the pharmacist’s signed record of the service.</p>
+      <p>Review each enrolled pickup against the signed service and the settled claims file. One qualifying gap earns one fee unit.</p>
     </header>
     <div className="review-spread">
       <div>
@@ -122,7 +135,7 @@ export default function PaymentReview({ data, pickup, selectedId }) {
               }}>{line.gap.name}</a></th>
             <td>{line.signed ? 'Signed' : 'Missing'}</td><td><span className={'outcome-mark ' + (line.outcome === 'Confirmed fill' ? 'confirmed' : '')} aria-hidden="true" />{line.outcome}</td><td className="fee-units">{line.units}<small>{line.status}</small></td>
           </tr>)}</tbody>
-          <tfoot><tr><th colSpan="3" scope="row">Billable pickup gaps</th><td className="fee-units">{units}</td></tr></tfoot>
+          <tfoot><tr><th colSpan="3" scope="row">All sample lines combined</th><td className="fee-units">{units}</td></tr></tfoot>
         </table>
         <InvoiceTotal units={units} />
         <p className="review-note">The sample members are worked examples with synthetic later claims. Thomas uses the desk’s existing refill history and any pickup note saved in this browser.</p>
@@ -131,8 +144,8 @@ export default function PaymentReview({ data, pickup, selectedId }) {
     </div>
     <section className="review-limits">
       <h2>What the invoice establishes</h2>
-      <p>The plan can spot-check the staff sign-in, note and encounter time against the source pharmacy entry. A signature attests to the service. A settled claim documents dispensing. Neither establishes what caused the refill or whether the patient took it.</p>
-      <p>The pilot would compare year-end adherence with usual outreach. Earlier uncovered days remain in that calculation. These invoice examples show how the bill would be reviewed.</p>
+      <p>This demo attributes a browser entry to a fictional staff ID. In a pilot, the plan would verify staff identity and encounter time against the pharmacy record. A settled claim documents dispensing. Whether pickup help improved coverage requires a comparison group.</p>
+      <p>The February readout would compare year-end refill coverage with usual outreach. Earlier uncovered days stay in that calculation. Claims alone cannot establish whether someone took the medicine.</p>
       <a href="#/pharmacy?section=pilot">Read the pickup pilot terms</a>
     </section>
   </article>;

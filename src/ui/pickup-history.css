@@ -1,0 +1,42 @@
+.pickup-history {
+  margin: 16px 0 0;
+  padding: 16px 24px;
+  background: var(--ink);
+  color: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+.pickup-history figcaption, .history-reading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pickup-history figcaption { font-size: 1rem; font-weight: 600; }
+.pickup-history figcaption span:last-child { color: var(--teal-soft); font-size: .875rem; font-weight: 400; }
+.pickup-history .history-rail,
+.history-reading span:last-child i {
+  background: repeating-linear-gradient(125deg, transparent 0 3px, var(--near-cut) 3px 4px), var(--ink);
+}
+.history-rail { height: 16px; margin: 8px 0; position: relative; overflow: hidden; }
+.history-rail i { position: absolute; inset-block: 0; background: var(--teal-soft); }
+.history-reading { justify-content: flex-start; gap: 16px; }
+.history-reading span { display: inline-flex; gap: 4px; align-items: center; font-size: .875rem; }
+.history-reading i { background: var(--teal-soft); width: 8px; height: 8px; }
+.history-reading strong { font-family: 'IBM Plex Mono', monospace; }
+
+@media (min-width: 1024px) and (min-height: 720px) {
+  .app.pickup-focus .pickup-encounter:has(.pickup-history) { gap: 24px 64px; }
+  .app.pickup-focus .pickup-encounter:has(.pickup-history) h1 { margin-bottom: 16px; }
+  .app.pickup-focus .pickup-encounter:has(.pickup-history) .pickup-pays { font-size: 1.25rem; padding: 16px 24px; margin-bottom: 8px; }
+  .app.pickup-focus .pickup-encounter:has(.pickup-history) .pickup-doc > section { border: 0; border-top: 4px solid var(--teal); background: color-mix(in srgb, var(--teal-soft) 45%, var(--surface)); padding: 32px; }
+  .app.pickup-focus .pickup-encounter:has(.pickup-history) .pickup-question label { background: var(--surface); border-inline-start: 0; border-radius: 0; min-height: 64px; margin-bottom: 8px; }
+  .app.pickup-focus .pickup-encounter:has(.pickup-history) .pickup-question label:has(:checked) { border-color: var(--teal); background: var(--teal-soft); }
+}
+@media (max-width: 1023px) {
+  .app.pickup-focus .pickup-encounter:has(.pickup-history) { padding-block: 16px; gap: 12px; }
+  .pickup-history { margin-top: 8px; padding: 8px 12px; }
+  .pickup-history figcaption, .history-reading span { font-size: .8125rem; }
+  .pickup-history figcaption span:last-child { font-size: .8125rem; }
+  .history-rail { height: 8px; margin: 4px 0; }
+  .app.pickup-focus .pickup-encounter:has(.pickup-history) .pickup-question label { min-height: 44px; margin-bottom: 4px; }
+}

@@ -10,10 +10,10 @@ const CARDS = [
   {
     title: 'Measured by the plan',
     lines: [
-      'Share of assigned members whose refills cover at least 80% of treatment days by December 31',
-      'Saves per 100 calls',
-      "How often the desk's barrier guess matched what the pharmacist found",
-      'How close the year-end projection came',
+      'For each arm, divide members reaching 80% coverage on their assigned measure by all members assigned to that arm. Include missed calls and declined offers.',
+      'Call attempts and members reached in each arm',
+      'Among members who report a barrier, compare their answers with the predicted barrier',
+      'Compare the baseline projection with year-end claims in the usual-outreach arm',
     ],
   },
   {
@@ -28,8 +28,8 @@ const CARDS = [
   {
     title: 'Decision',
     lines: [
-      'Adopt the desk if its arm beats the current list by the margin set in advance',
-      'If not, the barrier log shows whether the ranking or the fix fell short',
+      'Before calling, agree on the smallest improvement worth the cost. Compare the difference between arms and its uncertainty with that target.',
+      'Review call attempts and reported barriers to choose what to test next.',
       'Calls in October, readout in February once December claims settle',
     ],
   },
@@ -55,9 +55,9 @@ export default function Pilot({ data }) {
       <section className="hero small">
         <p className="a-kicker">Proposed call pilot</p>
         <h1>
-          Which call list improves year-end refill coverage?
+          Does Stars Desk outreach improve year-end refill coverage?
         </h1>
-        <p className="lede">Give each arm the same call budget. Compare everyone assigned to the current list with everyone assigned to Stars Desk, including members the team never reaches.</p>
+        <p className="lede">Choose one qualifying refill measure per member before random assignment. Give both arms the same call budget and compare usual outreach with the Stars Desk call list and script.</p>
       </section>
 
       <ol className="pflow" aria-label="Pilot design">

@@ -24,9 +24,19 @@ describe('pre-billing review of an enrolled refill gap', () => {
     { ...gap.entry, conversation: { ...gap.entry.conversation, staffId: '' } }])('holds a confirmed fill without the linked signed service', entry => {
     expect(run({ entry })).toMatchObject({ units: 0, status: 'Held', outcome: 'Confirmed fill' });
   });
+  it.each([
+    { ...gap.entry, channel: 'Plan phone call' }, { ...gap.entry, channel: undefined },
+    { ...gap.entry, conversation: { ...gap.entry.conversation, staffId: '   ' } },
+    { ...gap.entry, conversation: { ...gap.entry.conversation, service: '   ' } },
+  ])('requires a documented counter service before paying a matching claim', entry => {
+    expect(run({ entry })).toMatchObject({ signed: false, status: 'Held', outcome: 'Confirmed fill', units: 0 });
+  });
+
   it('checks enrollment independently from claim and staff records', () => {
     expect(run({ enrolled: false })).toMatchObject({ units: 0, status: 'Excluded' });
-    expect(run({ enrolled: null })).toMatchObject({ units: 0, status: 'Held' });
+    for (const unconfirmed of [null, undefined, 'pending', 'false']) {
+      expect(run({ enrolled: unconfirmed })).toMatchObject({ units: 0, status: 'Held' });
+    }
   });
   it('counts one unit for repeated claim rows, repeated gaps and re-used claim identifiers', () => {
     const duplicateGap = { ...gap, id: 'second-flag' };

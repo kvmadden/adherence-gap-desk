@@ -8,6 +8,7 @@ import { PickupLink } from './FeaturedPickup.jsx';
 import { Stars, Track } from './bits.jsx';
 import { pointsToNextStar } from '../engine/market.js';
 import { n, savesLine } from './shared.js';
+import { dayLabel } from './format.js';
 
 export function headline(measures) {
   // Lead with the measure closest to its next star.
@@ -103,13 +104,13 @@ export default function Plan({ data, go, pickup }) {
     <div className="page a-page">
       <section className="a-open plan">
         <div className="a-copy">
-          <p className="a-kicker">Fictional plan <span>·</span> December 31 projection</p>
+          <p className="a-kicker">Fictional plan <span>·</span> December 31 projection using 2027 cutoffs</p>
           {h ? <h1>{h.star === 5 ? `${h.short} is already at 5 stars` :
             scenarioStars > h.star ? `${h.short} adherence reaches ${scenarioStars} stars in this scenario` :
             `${h.toNext - extra} more ${h.toNext - extra === 1 ? 'member' : 'members'} would put ${h.short.toLowerCase()} adherence at ${h.star + 1} stars`}</h1> : <h1>No adherence scores are available</h1>}
-          {h && <p className="a-stand">Eligible members count when refills cover at least 80% of their treatment days by December 31.</p>}
+          {h && <p className="a-stand">For {n(h.num)} of {n(h.den)} eligible members, the model projects that refills cover at least 80% of their treatment days by December 31.</p>}
           {pickup && <div className="a-actions pickup-entry"><PickupLink className="a-primary" row={pickup} /><PaymentReviewLink /></div>}
-          {h && <p className="a-why">CMS weights each refill measure 1 in the 2028 ratings these 2026 fills feed, and 3 again from 2029. In a pilot, the plan would pay pharmacies when later claims confirm a refill gap closed and compare year-end adherence with usual outreach.</p>}
+          {h && <p className="a-why">CMS weights each refill measure 1 in the 2028 ratings these 2026 fills feed, and 3 again from 2029. The proposed pickup fee requires enrollment, a signed service and a qualifying settled fill. The pilot compares year-end coverage with usual outreach.</p>}
           {!hm && measurePicker}
         </div>
         {h && hm && (
@@ -138,15 +139,15 @@ export default function Plan({ data, go, pickup }) {
         {h && hm && (
           <p className="market-fact">
             <strong>{mk.oneAway} of {mk.plans}</strong>
-            <span>contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure fell one percentage point below the next star on at least one of them. These final 2027 scores do not show which contracts were close to a bonus.</span>
+            <span>contracts CMS rated as Medicare Advantage drug plans and scored on at least one refill measure had a rounded score one percentage point below a published score cutoff. This count uses the 2027 cutoffs before contract-specific exceptions. Bonus eligibility depends on the overall rating.</span>
           </p>
         )}
       </section>
 
       <section className="a-multi">
         <div className="a-sechead">
-          <h2>All six measures, if nothing changes</h2>
-          <p>Rounded scores for contracts CMS rated as Medicare Advantage drug plans in 2027.</p>
+          <h2>Refill projections and safety findings</h2>
+          <p>The bars show 2027 Medicare Advantage drug plan scores. The dots show the fictional plan. Stars show where each dot falls against the published cutoffs.</p>
           <ul className="score-key" aria-label="Measure strip key">
             <li><i className="cut-key" aria-hidden="true" />Star cut point</li>
             <li><i className="plan-key" aria-hidden="true" />Fictional plan</li>
@@ -161,10 +162,10 @@ export default function Plan({ data, go, pickup }) {
                   <h3>{m.short}</h3>
                   <Stars n={m.star} size={13} />
                 </header>
-                <p className="a-tmeta"><span className="num">{m.rate.toFixed(1)}%</span>{!m.higherIsBetter ? ', lower is better' : ''}</p>
+                <p className="a-tmeta"><span className="num">{m.rate.toFixed(1)}%</span> · {safety ? `Through ${dayLabel(data.plan.asOf - 1)}` : 'Dec 31 projection'}{!m.higherIsBetter ? ' · lower is better' : ''}</p>
                 <Track m={m} hist={mk?.measures[m.id]?.hist} />
                 <footer>
-                  <span>{savesLine(m, safety)}</span>
+                  {safety ? <span>{n(m.num)} of {n(m.den)} eligible members {m.id === 'D11' ? 'had a statin fill' : 'had at least 30 days of overlap'}</span> : <span>{savesLine(m, false)}</span>}
                   <button className="a-link" onClick={() => (safety ? go('safety', { measure: m.id }) : go('list', { measure: m.id }))}>{safety ? 'Faxes' : 'Members'}</button>
                 </footer>
               </article>

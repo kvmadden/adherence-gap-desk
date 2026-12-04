@@ -44,7 +44,7 @@ export function reachAt(store, fills, asOf) {
   const due = [...byDrug.values()].map((f) => ({ day: f.day + f.daysSupply, drug: f.ingredients[0] })).sort((a, b) => a.day - b.day);
   // Due back soon: the member will likely walk in. Already overdue here: they are not coming on
   // their own, so the store calls. Not due for a month or more: the store calls too.
-  const soon = due.find((d) => d.day >= asOf && d.day - asOf <= COUNTER_DAYS);
+  const soon = due.find((d) => d.day >= asOf && d.day - asOf < COUNTER_DAYS);
   if (soon) return { reach: 'counter', next: soon.day, drug: soon.drug };
   return { reach: 'phone', next: due[0].day, drug: due[0].drug, overdue: due[0].day < asOf };
 }
@@ -61,6 +61,18 @@ export function planReach(fills, asOf) {
     return 'store-call';
   }
   return recent.length ? 'mail' : 'none';
+}
+
+// The forecast has one row per member. An existing adherence gap takes priority
+// over a new start or a safety flag when screening the proposed pickup pilot.
+export function pickupScreen(counter) {
+  const counts = { existing: 0, newStart: 0, safety: 0 };
+  for (const { gaps } of counter) {
+    if (gaps.some(gap => gap.lane === 'save')) counts.existing++;
+    else if (gaps.some(gap => gap.lane === 'new-start')) counts.newStart++;
+    else counts.safety++;
+  }
+  return counts;
 }
 
 export function storeView({ members, analyses, safetyByMember, asOf }) {
@@ -94,6 +106,7 @@ export function storeView({ members, analyses, safetyByMember, asOf }) {
     planMembersWithGaps: rows.length,
     reach: { counter: count('counter'), phone: count('phone'), elsewhere: count('elsewhere') },
     byGap,
+    screen: pickupScreen(counter),
     counter: counter.map((r) => ({ ...r, actions: r.gaps.map((g) => ({ measure: g.measure, label: GAP_LABEL[g.measure], lane: g.lane, action: counterAction(g) })) })),
   };
 }
