@@ -35,7 +35,7 @@ export function measureSummary(data, id) {
   return { id, plans: scores.length, median: scores[Math.floor(scores.length / 2)], oneAway, hist };
 }
 
-// How many contracts rated as MA-PD were exactly one point from the next star on at least one adherence measure.
+// How many contracts rated as MA-PD were exactly one point below a published score cutoff on at least one adherence measure.
 export function oneAwaySummary(data, ids = ADHERENCE_IDS) {
   let plans = 0;
   let oneAway = 0;

@@ -4,7 +4,7 @@ Live: [stars.kvmadden.com](https://stars.kvmadden.com). The pharmacy view is at 
 
 A Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
 
-In CMS’s published 2027 ratings, 385 of 567 contracts that CMS rated as Medicare Advantage drug plans and scored on adherence were one percentage point below the next star on at least one refill measure. These measures carried a weight of 3 in 2027. CMS weights them 1 in the 2028 ratings, which 2026 fills feed, and 3 again from 2029. A higher measure star can leave the overall rating unchanged. Established Medicare Advantage contracts generally need four stars overall for a quality bonus to raise their Medicare payment benchmark. [CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data) · [Weights and bonus rules](docs/SOURCES.md#measure-rules-weights-and-cut-points)
+In CMS’s published 2027 ratings, 385 of 567 contracts that CMS rated as Medicare Advantage drug plans and scored on adherence were one percentage point below a published score cutoff on at least one refill measure, before contract-specific exceptions. These measures carried a weight of 3 in 2027. CMS weights them 1 in the 2028 ratings, which 2026 fills feed, and 3 again from 2029. A higher measure star can leave the overall rating unchanged. Established Medicare Advantage contracts generally need four stars overall for a quality bonus to raise their Medicare payment benchmark. [CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data) · [Weights and bonus rules](docs/SOURCES.md#measure-rules-weights-and-cut-points)
 
 ![Score distributions for the three adherence measures among contracts CMS rated as Medicare Advantage drug plans, with the fictional plan marked by a dot](docs/img/real-plans.png)
 
@@ -14,7 +14,7 @@ The members and claims are a synthetic plan of 6,000 members. No real member or 
 
 ## What it does
 
-- **Plan.** Projects where each Part D measure lands on December 31 from each member's own refill pattern, and how many members separate it from the next star, against the latest published cut points (2027 Star Ratings, standing in for the 2028 ratings that 2026 data feeds). Bars behind each measure show scores for contracts CMS rated as Medicare Advantage drug plans in 2027, with contracts one percentage point from the next cut point in gold.
+- **Plan.** Projects three year-end adherence rates from refill patterns and shows three safety measure rates observed through September 30. The 2027 cut points serve as a reference for the 2026 measurement year. Bars behind each measure show scores for contracts CMS rated as Medicare Advantage drug plans in 2027, with contracts one percentage point from the next cut point in gold.
 - **Call list.** For each member it shows days covered so far, how many more days they can miss and still reach 80%, the last day to refill, a likely barrier read from the claims and the fix to offer (a 90-day supply with auto-refill, one pharmacy with synced dates, a lower-cost option and an Extra Help check, or a clinical call about side effects). One call covers every adherence drug the member takes. It picks members a call can still help, then orders them by who has the least time to spare.
 - **Judgment lanes.** Members who cannot reach 80% this year, new starts with one fill (a second fill adds them to the measure, so clinical need decides), and members whose claims show a therapy change (ask the prescriber, do not push a refill).
 - **Safety faxes.** Statin use in diabetes, opioids with benzodiazepines and two anticholinergics, grouped into one fax per prescriber with a specific ask and references.
@@ -39,12 +39,12 @@ The members and claims are a synthetic plan of 6,000 members. No real member or 
 
 The desk makes no outcome claim yet. This is the test that would earn one.
 
-1. **October 1.** Take members who can still reach 80% on at least one adherence measure.
+1. **October 1.** Take members who can still reach 80% on at least one adherence measure. Choose one qualifying measure per person before assignment.
 2. **Randomize** them into two arms with the same number of calls. Arm A gets the team's current list and script. Arm B gets the desk's list and matched fix.
 3. **Log every call.** The demo records the outcome, including whether a reached member agreed to a fix, and asks for a barrier on reached calls. The saved outcome reopens for that member in the same browser. The pilot would retain each call record and add the specific fix offered and the follow-up date.
-4. **December 31.** Compare the share of each arm at 80% PDC, using the CMS rules on the plan's own claims.
+4. **December 31.** Divide the number reaching 80% coverage by everyone assigned to the arm, including people never reached.
 
-The pilot also measures saves per 100 calls, how often the desk's barrier guess matched what the pharmacist found, and how close the year-end projection came. Size it before the first call from the plan's own prior-year rate for members like these, and set the margin that would justify adopting the desk in advance. Both arms keep the plan's standard reminders, pharmacists can override the list, and no member is denied a clinical call.
+The pilot also measures members reached per 100 attempts, how often the desk's barrier guess matched what the pharmacist found, and how close the year-end projection came. Size it before the first call from the plan's own prior-year rate for members like these, and set the margin that would justify adopting the desk in advance. Both arms keep the plan's standard reminders, pharmacists can override the list, and no member is denied a clinical call.
 
 ## About the simulator
 

@@ -1,0 +1,9 @@
+.shift-check-record {
+  margin-block-start: 24px;
+  padding: 16px;
+  border-inline-start: 4px solid var(--teal);
+  background: var(--teal-soft);
+}
+.shift-check-record h3 { margin: 0; scroll-margin-block-start: 8rem; }
+.shift-check-record p { margin: 8px 0 12px; line-height: 1.5; }
+.shift-check-record button { min-height: 44px; }

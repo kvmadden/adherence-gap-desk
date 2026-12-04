@@ -63,6 +63,16 @@ export function readEntry(key) {
   return combine(readFrom(key, 'localStorage'), readFrom(key, 'sessionStorage'));
 }
 
+export function watchEntry(key, onChange) {
+  const refresh = () => onChange(readEntry(key));
+  window.addEventListener('storage', refresh);
+  window.addEventListener('focus', refresh);
+  return () => {
+    window.removeEventListener('storage', refresh);
+    window.removeEventListener('focus', refresh);
+  };
+}
+
 // The old edition stored a separate receipt in each tab. Keep distinct old visits addressable.
 export async function retainTabEntry(plan, row) {
   const base = defaultKey(plan, row);

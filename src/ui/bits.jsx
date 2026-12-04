@@ -22,7 +22,7 @@ export function Stars({ n, size = 14 }) {
 // A rate on a track with the cut points as ticks. Higher-is-better tracks run 78 to 98%,
 // lower-is-better tracks run from 24 down to 0% so "better" is always to the right.
 // With `hist` ([score, plans] pairs from CMS's 2027 ratings) it draws where contracts rated as MA-PD scored,
-// gold where a score sat one point short of the next star. Scores off the axis are not drawn.
+// gold where a score sat one point below a published score cutoff. Scores off the axis are not drawn.
 export function Track({ m, hist }) {
   const hi = m.higherIsBetter;
   // The axis runs edge to edge of whole-percent bins, so the end bars sit inside the track.

@@ -1,3 +1,5 @@
+export const PICKUP_CHANNEL = 'At the counter';
+
 // Pre-billing reconciliation of the illustrative file. A reversed transaction
 // stays void. A replacement fill needs a new claim identity.
 const settlementFields = {
@@ -30,7 +32,9 @@ function attested(gap) {
   const entry = gap.entry;
   return Boolean(entry && entry.memberId === gap.memberId && entry.drug === gap.drug &&
     entry.measure === gap.measure && entry.year === gap.year && entry.day === gap.day &&
-    entry.conversation?.staffId && entry.conversation.service && Number.isFinite(Date.parse(entry.conversation.at)));
+    entry.channel === PICKUP_CHANNEL && typeof entry.conversation?.staffId === 'string' &&
+    entry.conversation.staffId.trim() && typeof entry.conversation.service === 'string' &&
+    entry.conversation.service.trim() && Number.isFinite(Date.parse(entry.conversation.at)));
 }
 
 export function reviewInvoice(gaps, events, terms) {
@@ -59,7 +63,7 @@ export function reviewInvoice(gaps, events, terms) {
         ? 'The available claims file ends before the window closes. A qualifying settled fill is still missing.'
         : 'The file covers the full window. No settled fill matched the member, medicine, measure, dates and days supplied.' };
     }
-    if (!signed || !gap.enrolled) return { ...line, status: 'Held', reason: !signed ? 'An attributable pickup entry is still missing.' : 'Enrollment still needs confirmation.' };
+    if (!signed || gap.enrolled !== true) return { ...line, status: 'Held', reason: !signed ? 'An attributable pickup entry is still missing.' : 'Enrollment still needs confirmation.' };
     if (!unused || countedGaps.has(gap.id)) return { ...line, status: 'Duplicate', reason: 'This claim or gap already supplies a fee unit on this invoice.' };
     countedClaims.add(claim.settlements[0].claimId);
     countedGaps.add(gap.id);

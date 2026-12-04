@@ -1,5 +1,6 @@
+import { PICKUP_CHANNEL } from '../engine/payment-review.js';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { pickupEntryKey, readEntry, attemptUrl, updateEntry, entryTime } from './pickup-entry.js';
+import { pickupEntryKey, readEntry, attemptUrl, updateEntry, entryTime, watchEntry } from './pickup-entry.js';
 import { CHOICES, choiceFor } from './pickup-options.js';
 import { followUps } from './shift-options.js';
 import { dayLabel, firstName } from './format.js';
@@ -16,7 +17,8 @@ function Receipt({ entry, claimsThrough, heading, contactHeading, logFax, prescr
   const { conversation, fax } = entry;
   const longer = conversation.days === 90;
   const savedShift = followUps[entry.shift?.action];
-  const next = savedShift ? `${savedShift.owner}: ${savedShift.task} ${savedShift.due}.` : fax
+  const checked = followUps[entry.shiftCheck?.action];
+  const next = checked ? checked.next : savedShift ? `${savedShift.owner}: ${savedShift.task} ${savedShift.due}.` : fax
     ? 'Next-shift pharmacist: check the prescriber inbox at the start of the next shift. Keep the current schedule unless a change is authorized.'
     : longer ? 'Pickup pharmacist: send the request to the prescriber by the end of this shift.'
       : 'Pickup pharmacist: check the dispensing record for today’s usual refill by the end of this shift.';
@@ -32,6 +34,7 @@ function Receipt({ entry, claimsThrough, heading, contactHeading, logFax, prescr
       </dl>
       <div className="pickup-followup">
         <h3>Next check</h3>
+        {checked && <p><strong>{checked.recorded}</strong></p>}
         <p>{next}</p>
         {fax && <a href={`#/pharmacy?pickup=${encodeURIComponent(entry.memberId)}&section=shift`}>Open next shift</a>}
       </div>
@@ -72,15 +75,7 @@ export default function PickupDocumentation({ row, history, plan }) {
     pendingFocus.current = null;
   }, [entry]);
 
-  useEffect(() => {
-    const refresh = () => setEntry(readEntry(key));
-    window.addEventListener('storage', refresh);
-    window.addEventListener('focus', refresh);
-    return () => {
-      window.removeEventListener('storage', refresh);
-      window.removeEventListener('focus', refresh);
-    };
-  }, [key]);
+  useEffect(() => watchEntry(key, setEntry), [key]);
 
   async function save(update, focus) {
     try {
@@ -95,7 +90,7 @@ export default function PickupDocumentation({ row, history, plan }) {
 
   function logConversation() {
     save(current => current || {
-      memberId: row.id, drug: row.drug, measure: history?.measure, year: plan.year, day: row.next, channel: 'At the counter',
+      memberId: row.id, drug: row.drug, measure: history?.measure, year: plan.year, day: row.next, channel: PICKUP_CHANNEL,
       conversation: {
         at: new Date().toISOString(), ...PHARMACIST, days: supply, choice: choice.key, tripsReported,
         service: `Discussed keeping 30 days, requesting 90 days, auto-refill or mail order for ${row.drug} with ${firstName(row.name)}.`,

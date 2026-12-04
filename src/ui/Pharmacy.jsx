@@ -2,7 +2,9 @@ import PaymentReviewLink from './PaymentReviewLink.jsx';
 // The store view: one store's next 30 days of gap members at the counter, and how the whole synthetic plan
 // next meets a pharmacy. Synthetic data only.
 import React, { useEffect, useState } from 'react';
-import { PickupLink } from './FeaturedPickup.jsx';
+import { PICKUP_HREF, PickupLink } from './FeaturedPickup.jsx';
+import { pickupEntryKey, readEntry, watchEntry } from './pickup-entry.js';
+import { followUps } from './shift-options.js';
 import { ChartValues } from './ChartValues.jsx';
 import { dayLabel } from './format.js';
 import { REACH, n, dayFull, weekday } from './shared.js';
@@ -118,6 +120,10 @@ export default function Pharmacy({ data, section, pickup }) {
   const ph = data.pharmacy;
   const asOf = data.plan.asOf;
   const [day, setDay] = useState(ph.week[0]?.day);
+  const recordKey = pickup && pickupEntryKey(data.plan, pickup);
+  const [entry, setEntry] = useState(() => recordKey && readEntry(recordKey));
+  useEffect(() => recordKey ? watchEntry(recordKey, setEntry) : undefined, [recordKey]);
+  const assigned = entry?.fax && followUps[entry.shift?.action];
   const picked = ph.week.find((w) => w.day === day);
   const targetId = section === 'pilot' ? PHARMACY_PILOT : PHARMACY;
   useEffect(() => {
@@ -133,8 +139,11 @@ export default function Pharmacy({ data, section, pickup }) {
           <p className="a-kicker">{ph.store}</p>
           <h1 id="pharmacy-overview-title">{ph.reach.counter} members have a refill due here in the next 30 days</h1>
           <p className="a-stand">Each has a refill or safety issue to review. If monthly trips make refills hard, ask whether the member prefers a 30- or 90-day supply.</p>
-          <div className="a-actions pickup-entry"><PickupLink row={pickup} className="a-primary" /><PharmacyPilotLink /></div>
-          <p className="a-why">The plan would pay the pharmacy for agreed refill gaps that later claims confirm were closed. One paid claim shows dispensing. The pilot would test whether pickup help improves coverage over the year.</p>
+          <div className="a-actions pickup-entry">
+            {assigned ? <a className="a-primary" href={PICKUP_HREF + '&section=shift&task=followup'}>{entry.shiftCheck ? 'Read Thomas’s follow-up' : 'Resume Thomas’s follow-up'}</a> : <PickupLink row={pickup} className="a-primary" />}
+            <PharmacyPilotLink />
+          </div>
+          <p className="a-why">The proposed fee requires enrollment, a signed pickup service and a qualifying settled fill. The pilot would test whether pickup help improves coverage over the year.</p>
         </div>
         <figure className="a-fig f-cal">
           <figcaption>
@@ -182,7 +191,12 @@ export default function Pharmacy({ data, section, pickup }) {
 
       <section className="a-deal">
         <h2 id={PHARMACY_PILOT} tabIndex={-1}>Pharmacy encounter pilot</h2>
-        <p className="lede">Of the {ph.reach.counter} members forecast to pick up, some have only a safety flag. Enroll members with an open adherence gap and a refill due here. Choose one qualifying measure per member under a rule set in advance, then randomly assign each member to one of two groups.</p>
+        {ph.screen && <figure className="pilot-screen">
+          <figcaption><strong>Who would enter the pickup pilot?</strong><span>{ph.reach.counter} members forecast at this counter · 30 days</span></figcaption>
+          <div className="screen-bar" aria-hidden="true">{Object.entries(ph.screen).map(([group, count]) => <span key={group} data-group={group} style={{ flexGrow: count }} />)}</div>
+          <dl><div><dt>Existing adherence gap</dt><dd>{ph.screen.existing}</dd></div><div><dt>New start without an existing gap</dt><dd>{ph.screen.newStart}</dd></div><div><dt>Safety flag only</dt><dd>{ph.screen.safety}</dd></div></dl>
+        </figure>}
+        <p className="lede">A pickup may be for a different medicine. Confirm the flagged medicine and eligibility before enrollment. Choose one qualifying measure per member using the same rule for both groups. Randomly assign each enrolled member before pickup. Enrollment and assignment have yet to take place.</p>
         <div className="pilot-arms" aria-label="Comparison groups">
           <div><h3>Usual outreach</h3><p>The plan continues its usual calls and reminders.</p></div>
           <div><h3>Usual outreach + pickup flag</h3><p>The pharmacist also sees the flag and can offer help at pickup.</p></div>
