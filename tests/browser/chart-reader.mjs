@@ -30,6 +30,8 @@ after(async () => {
 test('every scenario and measure mark has a keyboard equivalent, including the two score dots', async () => {
   await page.goto(base + '#/plan');
   await page.locator('.a-cut').waitFor();
+  assert.equal(await page.locator('h1').first().evaluate(el => getComputedStyle(el).cursor), 'default');
+  assert.equal(await page.locator('.chart-marks [data-mark]').first().evaluate(el => getComputedStyle(el).cursor), 'help');
   await openWhatIf();
   await page.getByRole('button', { name: 'Reach the next cut' }).click();
   const charts = page.locator('.chart-values');
