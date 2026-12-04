@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { pickupEntryKey, readEntry, retainTabEntry, updateEntry, entryTime } from './pickup-entry.js';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { pickupEntryKey, readEntry, attemptUrl, updateEntry, entryTime } from './pickup-entry.js';
 import { CHOICES, choiceFor } from './pickup-options.js';
 import { followUps } from './shift-options.js';
 import { dayLabel, firstName } from './format.js';
@@ -47,15 +47,18 @@ function Receipt({ entry, claimsThrough, heading, contactHeading, logFax, prescr
         <h3>Claim check pending</h3>
         <p>No matching later fill. The imported claims end {dayLabel(claimsThrough)}. The plan reviewer checks the next settled claims file.</p>
       </div>
-      <small className="entry-credit">Reopen Thomas’s pickup in this browser to read the saved record.</small>
+      <small className="entry-credit">Reopen this pickup in this browser to read the saved record.</small>
+      <details className="pickup-replay"><summary>Try another answer</summary>
+        <p>Start a separate fictional visit. This record stays at its current address.</p>
+        <button type="button" className="link" onClick={() => window.location.assign(attemptUrl(window.location.hash))}>Start a separate pickup</button>
+      </details>
     </section>
   );
 }
 
-export default function PickupDocumentation({ row, history, plan, showcase = false }) {
+export default function PickupDocumentation({ row, history, plan }) {
   const key = pickupEntryKey(plan, row);
-  // The showcase always opens on the question, whatever this tab saved earlier.
-  const [entry, setEntry] = useState(() => (showcase ? null : readEntry(key)));
+  const [entry, setEntry] = useState(() => readEntry(key));
   const [choice, setChoice] = useState(null);
   const supply = choice?.days ?? null;
   const [tripsReported, setTripsReported] = useState(false);
@@ -64,14 +67,12 @@ export default function PickupDocumentation({ row, history, plan, showcase = fal
   const contactHeading = useRef(null);
   const pendingFocus = useRef(null);
   const prescriber = history?.prescriber?.name || 'the prescriber';
-  useEffect(() => {
+  useLayoutEffect(() => {
     pendingFocus.current?.current?.focus();
     pendingFocus.current = null;
   }, [entry]);
 
   useEffect(() => {
-    if (showcase) return;
-    retainTabEntry(key).catch(() => setError('This earlier note is available in its original tab. Browser storage could not retain it for a later visit.'));
     const refresh = () => setEntry(readEntry(key));
     window.addEventListener('storage', refresh);
     window.addEventListener('focus', refresh);
@@ -79,7 +80,7 @@ export default function PickupDocumentation({ row, history, plan, showcase = fal
       window.removeEventListener('storage', refresh);
       window.removeEventListener('focus', refresh);
     };
-  }, [key, showcase]);
+  }, [key]);
 
   async function save(update, focus) {
     try {

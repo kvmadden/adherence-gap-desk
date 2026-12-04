@@ -104,3 +104,80 @@ test('a failed save leaves the selected handoff available for retry', async () =
     assert.match(await p.locator('.shift-receipt').innerText(), /afternoon inbox check/i);
   } finally { await ctx.close(); }
 });
+
+async function recordChoice(p, pattern) {
+  await p.getByRole('radio', { name: pattern }).check();
+  await p.getByRole('button', { name: 'Log pickup conversation' }).click();
+  await p.getByRole('heading', { name: 'Pickup conversation logged' }).waitFor();
+}
+
+test('separate pickup and showcase visits preserve the original signed choice', async () => {
+  const ctx = await browser.newContext();
+  ctx.setDefaultTimeout(4000);
+  try {
+    const p = await ctx.newPage();
+    const original = base + '#/pharmacy?pickup=M-22666';
+    await p.goto(original);
+    await recordChoice(p, /keep 30 days/i);
+    for (const mode of ['separate', 'showcase']) {
+      if (mode === 'separate') {
+        await p.getByText('Try another answer', { exact: true }).click();
+        await p.getByRole('button', { name: 'Start a separate pickup' }).click();
+      } else await p.goto(base + '?showcase=1');
+      await recordChoice(p, /ask for 90/);
+      await p.getByRole('button', { name: 'Log request as sent' }).click();
+      await p.getByRole('link', { name: 'Open next shift' }).click();
+      await p.getByRole('radio', { name: 'Ask the office to confirm the quantity' }).check();
+      await p.getByRole('button', { name: 'Save handoff' }).click();
+      await p.getByRole('heading', { name: 'Handoff saved' }).waitFor();
+      await p.getByRole('link', { name: 'Review Thomas’s claim' }).click();
+      assert.match(await p.locator('.review-evidence').innerText(), /Next-shift handoff/);
+      await p.goto(original);
+      await p.getByRole('heading', { name: 'Pickup conversation logged' }).waitFor();
+      assert.match(await p.locator('.pickup-handoff').innerText(), /Prefers to keep 30 days/);
+      assert.equal(await p.getByRole('link', { name: 'Open next shift' }).count(), 0);
+    }
+  } finally { await ctx.close(); }
+});
+
+test('older visits retain later faxes and distinct signed choices when migrated', async () => {
+  const ctx = await browser.newContext();
+  ctx.setDefaultTimeout(4000);
+  try {
+    const p = await ctx.newPage();
+    const original = base + '#/pharmacy?pickup=M-22666';
+    await p.goto(original);
+    await recordChoice(p, /ask for 90/);
+    await p.getByRole('button', { name: 'Log request as sent' }).click();
+    await p.getByRole('link', { name: 'Open next shift' }).waitFor();
+    const key = await p.evaluate(() => Object.keys(localStorage).find(k => k.startsWith('stars:pickup:v1:')));
+    const originalRecord = await p.evaluate(k => {
+      const all = JSON.parse(localStorage.getItem(k));
+      const { fax, ...partial } = all;
+      localStorage.setItem(k, JSON.stringify(partial));
+      sessionStorage.setItem(k, JSON.stringify(all));
+      return all;
+    }, key);
+    await p.reload();
+    await p.getByRole('heading', { name: 'Prescriber contact logged' }).waitFor();
+    assert.deepEqual(await p.evaluate(k => JSON.parse(localStorage.getItem(k)), key), originalRecord);
+    await p.evaluate(k => {
+      const other = JSON.parse(sessionStorage.getItem(k));
+      delete other.fax;
+      other.conversation = { ...other.conversation, days: 30, choice: 'keep' };
+      sessionStorage.setItem(k, JSON.stringify(other));
+    }, key);
+    await p.reload();
+    await p.getByRole('heading', { name: 'Pickup conversation logged' }).waitFor();
+    const recovered = p.url();
+    assert.notEqual(recovered, original);
+    assert.match(await p.locator('.pickup-handoff').innerText(), /Prefers to keep 30 days/);
+    await p.close();
+    const reopened = await ctx.newPage();
+    await reopened.goto(recovered);
+    await reopened.getByRole('heading', { name: 'Pickup conversation logged' }).waitFor();
+    assert.match(await reopened.locator('.pickup-handoff').innerText(), /Prefers to keep 30 days/);
+    await reopened.goto(original);
+    await reopened.getByRole('heading', { name: 'Prescriber contact logged' }).waitFor();
+  } finally { await ctx.close(); }
+});

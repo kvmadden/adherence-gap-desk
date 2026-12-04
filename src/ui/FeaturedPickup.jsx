@@ -39,7 +39,7 @@ export function PickupEncounter({ row, member, store, plan, showcase = false }) 
         <p className="a-stand">{name} is due for {row.drug} today.{earlierGap && ' Earlier fills left days without supply.'}</p>
       </header>
       <div className="pickup-columns">
-        <PickupDocumentation row={row} history={history} plan={plan} showcase={showcase} />
+        <PickupDocumentation row={row} history={history} plan={plan} />
         <div className="pickup-side">
           <p className="pickup-pays">The plan would pay the pharmacy only when later claims show the agreed refill gap closed.</p>
           <details className="pickup-more pickup-payment">

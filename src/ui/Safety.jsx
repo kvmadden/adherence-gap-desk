@@ -42,13 +42,13 @@ export default function Safety({ data, params }) {
     return score(b) - score(a);
   }), [data, activeFilter]);
   const fax = faxes[i] || faxes[0];
-  function queueFax() {
+  async function queueFax() {
     try {
-      writeEvent(eventKey(data.plan, 'fax-queue', fax.prescriber.id), 'Queued');
+      await writeEvent(eventKey(data.plan, 'fax-queue', fax.prescriber.id), 'Queued');
       setQueued(previous => ({ ...previous, [fax.prescriber.id]: true }));
       setError('');
     } catch {
-      setError('The draft could not be queued. Allow browser storage and try again.');
+      setError('The draft could not be queued. Reopen the secure desk with browser storage enabled and try again.');
     }
   }
   const totals = useMemo(() => {

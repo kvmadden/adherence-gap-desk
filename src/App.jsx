@@ -7,6 +7,7 @@ import SaveList from './ui/SaveList.jsx';
 import Safety from './ui/Safety.jsx';
 import Formulary from './ui/Formulary.jsx';
 import { featuredPickup, PickupEncounter, PICKUP_HREF } from './ui/FeaturedPickup.jsx';
+import { retainTabEntry, startShowcase } from './ui/pickup-entry.js';
 import { isShowcase } from './ui/showcase.js';
 import Pilot from './ui/Pilot.jsx';
 import Pharmacy, { PharmacyPilotLink } from './ui/Pharmacy.jsx';
@@ -29,14 +30,13 @@ const SHOWCASE = isShowcase(window.location.search);
 
 function initialRoute() {
   // The showcase starts on Thomas's pickup. After that the hash routes as usual.
-  if (SHOWCASE && !window.location.hash) {
-    window.history.replaceState(null, '', window.location.pathname + window.location.search + PICKUP_HREF);
-  }
+  if (SHOWCASE) startShowcase(window.location.hash || PICKUP_HREF);
   return readHash();
 }
 
 export default function App() {
   const [data, setData] = useState(null);
+  const [loadIssue, setLoadIssue] = useState('');
   const [route, setRoute] = useState(initialRoute);
   const { tab, params } = route;
   const pickup = featuredPickup(data?.pharmacy);
@@ -50,17 +50,29 @@ export default function App() {
     document.title = viewTitle ? `Stars Desk · ${viewTitle}` : 'Stars Desk';
   }, [viewTitle]);
   useEffect(() => {
-    fetch(`${import.meta.env.BASE_URL}data/desk.json`).then((r) => r.json()).then(setData);
+    let mounted = true;
+    async function load() {
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}data/desk.json`);
+        if (!response.ok) throw new Error();
+        const desk = await response.json();
+        if (!mounted) return;
+        try { await retainTabEntry(desk.plan, featuredPickup(desk.pharmacy)); }
+        catch { if (mounted) setLoadIssue('An older pickup note could not be retained for another visit. Keep its original tab open and allow browser storage.'); }
+        if (mounted) setData(desk);
+      } catch { if (mounted) setLoadIssue('The fictional desk could not open. Reload to try again.'); }
+    }
+    load();
     const on = () => setRoute(readHash());
     window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    return () => { mounted = false; window.removeEventListener('hashchange', on); };
   }, []);
   const go = (tab, params) => {
     const q = params ? `?${new URLSearchParams(params)}` : '';
     window.location.hash = `/${tab}${q}`;
     window.scrollTo(0, 0);
   };
-  if (!data) return <div className="loading">Opening the desk</div>;
+  if (!data) return <div className="loading">{loadIssue || 'Opening the desk'}</div>;
   return (
     <ChartTooltips><div className={openPickup && !shift ? (showcase ? 'app pickup-focus showcase' : 'app pickup-focus') : 'app'}>
       <header className="top">
@@ -76,6 +88,7 @@ export default function App() {
         </nav>
       </header>
       <main>
+        {loadIssue && <p role="alert">{loadIssue}</p>}
         {tab === 'plan' && (reviewing
           ? <PaymentReview data={data} pickup={pickup} selectedId={params.get('gap')} />
           : <Plan data={data} go={go} pickup={pickup} />)}

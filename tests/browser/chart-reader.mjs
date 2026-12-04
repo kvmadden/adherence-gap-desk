@@ -387,6 +387,7 @@ for (const days of [30, 90]) {
         assert.match(await receipt.innerText(), /no prescriber contact logged/i);
         await sent.focus();
         await sent.press('Enter');
+        await receipt.getByRole('heading', { name: 'Prescriber contact logged' }).waitFor();
         assert.equal(await sent.count(), 0);
         assert.match(await receipt.innerText(), /fax.*Dr. Joseph Salgado.*90-day glimepiride/is);
         assert.match(await receipt.innerText(), /next.shift pharmacist.*start of the next shift/i);
@@ -555,4 +556,23 @@ test('phone selections open the fax and January change and return to their sourc
     assert.doesNotMatch(await desk.locator('button.row').first().getAttribute('aria-label'), /queued/);
     assert.match(await desk.locator('button.row').nth(1).getAttribute('aria-label'), /queued/);
   } finally { await desk.close(); }
+});
+
+test('a stale plan-call tab reopens the first recorded outcome', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const first = await context.newPage();
+    const stale = await context.newPage();
+    for (const desk of [first, stale]) {
+      await desk.goto(base + '#/list?member=M-22666');
+      await desk.getByRole('heading', { name: 'Thomas Brannigan' }).waitFor();
+      await desk.getByRole('button', { name: 'Log call outcome' }).click();
+    }
+    await first.getByRole('button', { name: 'Left a message' }).click();
+    await first.locator('.logged').waitFor();
+    await stale.getByRole('button', { name: 'Wrong number' }).click();
+    assert.match(await stale.locator('.logged').innerText(), /Left a message/);
+    await first.reload();
+    assert.match(await first.locator('.logged').innerText(), /Left a message/);
+  } finally { await context.close(); }
 });

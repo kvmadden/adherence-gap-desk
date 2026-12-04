@@ -82,11 +82,11 @@ function LogCall({ id, plan }) {
   const [outcome, setOutcome] = useState(null);
   const [error, setError] = useState('');
   if (saved) return <p className="logged" role="status"><span className="tag teal">Plan call logged</span> {saved.outcome}</p>;
-  function save(text) {
+  async function save(text) {
     try {
-      setSaved(writeEvent(key, text));
+      setSaved(await writeEvent(key, text));
     } catch {
-      setError('The call could not be saved. Allow browser storage and try again.');
+      setError('The call could not be saved. Reopen the secure desk with browser storage enabled and try again.');
     }
   }
   return (

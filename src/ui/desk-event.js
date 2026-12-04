@@ -1,20 +1,35 @@
+import { withDeskLock } from './desk-lock.js';
+
 // Each action has its own record so saving a call never replaces another member's outcome.
 export function eventKey(plan, action, id) {
   return ['stars', action, 'v1', plan.name, plan.year, id].map(encodeURIComponent).join(':');
 }
 
-export function readEvent(key) {
-  try {
-    const record = JSON.parse(window.localStorage.getItem(key));
-    if (record && typeof record.outcome === 'string' && Number.isFinite(Date.parse(record.at))) return record;
-  } catch {
-    // Browsers can disable storage. The action offers a retry if the write also fails.
+function storedEvent(key) {
+  const raw = window.localStorage.getItem(key);
+  if (raw === null) return null;
+  const record = JSON.parse(raw);
+  if (typeof record?.outcome !== 'string' || !Number.isFinite(Date.parse(record.at))) {
+    throw new Error('The existing record could not be opened.');
   }
-  return null;
+  return record;
 }
 
-export function writeEvent(key, outcome) {
-  const record = { outcome, at: new Date().toISOString() };
-  window.localStorage.setItem(key, JSON.stringify(record));
-  return record;
+export function readEvent(key) {
+  try {
+    return storedEvent(key);
+  } catch {
+    // The desk can open with restricted storage. Saving reports a failure.
+    return null;
+  }
+}
+
+export async function writeEvent(key, outcome) {
+  return withDeskLock(key, () => {
+    const existing = storedEvent(key);
+    if (existing) return existing;
+    const record = { outcome, at: new Date().toISOString() };
+    window.localStorage.setItem(key, JSON.stringify(record));
+    return record;
+  });
 }

@@ -38,7 +38,7 @@ export default function NextShift({ pickup, plan, history }) {
     <header className="shift-title">
       <p className="a-kicker">{day} · Next-shift pharmacist · Fictional case</p>
       <h1 ref={title} tabIndex={-1}>Thomas’s next shift</h1>
-      <p className="shift-deck">{saved ? 'The next pharmacist has a follow-up to own. The signed quantity and the later fill are still missing.' : entry?.fax ? 'The office acknowledged the request. Which follow-up does the next pharmacist own?' : 'Start with the pickup record to see which follow-up Thomas needs.'}</p>
+      <p className="shift-deck">{saved ? 'The office acknowledged Thomas’s request. His prescription quantity and next fill still need verification.' : entry?.fax ? 'The office acknowledged the fax. Check its reply before handing off Thomas’s request.' : 'Start with the pickup record to see which follow-up Thomas needs.'}</p>
     </header>
     {!entry?.fax ? <div className="shift-empty"><p>A next-shift inbox review opens after a request for a longer supply has been logged as sent.</p><a className="a-primary" href={PICKUP_HREF}>Open Thomas’s pickup</a></div> : <div className={saved ? "shift-spread has-receipt" : "shift-spread"}>
       <section className="shift-sources" aria-labelledby="incoming-title">
