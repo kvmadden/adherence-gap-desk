@@ -1,6 +1,6 @@
 # Stars Desk
 
-Live: [stars.kvmadden.com](https://stars.kvmadden.com). The pharmacy view is at [stars.kvmadden.com/#/pharmacy](https://stars.kvmadden.com/#/pharmacy).
+Case study and live desk: [kvmadden.com/stars](https://kvmadden.com/stars)
 
 A Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
 
