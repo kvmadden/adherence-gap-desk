@@ -1,8 +1,8 @@
-# Stars Desk
+# Adherence Gap Desk
 
 Case study and live desk: [kvmadden.com/stars](https://kvmadden.com/stars)
 
-A Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
+A Medicare Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
 
 In CMS’s published 2027 ratings, 385 of 567 contracts that CMS rated as Medicare Advantage drug plans and scored on adherence were one percentage point below a published score cutoff on at least one refill measure, before contract-specific exceptions. These measures carried a weight of 3 in 2027. CMS weights them 1 in the 2028 ratings, which 2026 fills feed, and 3 again from 2029. A higher measure star can leave the overall rating unchanged. Established Medicare Advantage contracts generally need four stars overall for a quality bonus to raise their Medicare payment benchmark. [CMS data tables](https://www.cms.gov/medicare/health-drug-plans/part-c-d-performance-data) · [Weights and bonus rules](docs/SOURCES.md#measure-rules-weights-and-cut-points)
 
