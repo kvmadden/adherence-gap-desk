@@ -1,4 +1,4 @@
-# Adherence Gap Desk
+# Adherence Gap Check
 
 Case study and live desk: [kvmadden.com/stars](https://kvmadden.com/stars)
 

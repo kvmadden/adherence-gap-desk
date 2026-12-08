@@ -47,7 +47,7 @@ export default function App() {
   const viewTitle = shift ? 'Thomas’s next shift' : reviewing ? 'Pickup payment review' : openPickup ? `${pickup.name}’s pickup` : tab === 'pharmacy' && params.get('section') === 'pilot' ? 'Pickup pilot'
     : tab === 'pilot' || tab === 'proof' ? 'Call pilot' : TABS.find(item => item.key === tab)?.label;
   useEffect(() => {
-    document.title = viewTitle ? `Adherence Gap Desk · ${viewTitle}` : 'Adherence Gap Desk';
+    document.title = viewTitle ? `Adherence Gap Check · ${viewTitle}` : 'Adherence Gap Check';
   }, [viewTitle]);
   useEffect(() => {
     let mounted = true;
@@ -76,9 +76,9 @@ export default function App() {
   return (
     <ChartTooltips><div className={openPickup && !shift ? (showcase ? 'app pickup-focus showcase' : 'app pickup-focus') : 'app'}>
       <header className="top">
-        <a className="brand" href="#/plan" aria-label="Adherence Gap Desk home">
+        <a className="brand" href="#/plan" aria-label="Adherence Gap Check home">
           <img src={`${import.meta.env.BASE_URL}star.svg`} alt="" width="28" height="28" />
-          <span>Adherence Gap Desk</span>
+          <span>Adherence Gap Check</span>
           <span className="brandsub">Fictional plan</span>
         </a>
         <nav className="tabs" aria-label="Sections">
