@@ -24,7 +24,7 @@ html:root body { background: #fff; }
 .app { --page-width: 1320px; }
 html:root .top { background: #fff; color: var(--ink); border-bottom: 1px solid var(--ink); padding: 8px max(32px, calc((100% - var(--page-width)) / 2 + 32px)); }
 html:root .brand { color: var(--ink); font-family: var(--serif); font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
-html:root .brandsub { color: var(--muted); }
+html:root .brandsub { color: var(--muted); display: inline-flex; align-items: center; align-self: center; margin-left: 8px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--muted) 8%, var(--surface)); font: 500 12px/16px 'IBM Plex Sans', sans-serif; letter-spacing: 0; white-space: nowrap; }
 html:root .tab { color: var(--muted); border-radius: 0; font-size: 14px; }
 html:root .tab:hover { color: var(--ink); background: none; }
 html:root .tab.on { color: var(--ink); background: none; box-shadow: inset 0 -2px 0 var(--ink); font-weight: 600; }
@@ -508,13 +508,12 @@ html:root .dot { background: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 
 /* The spread pairs a working list with its selected record and uses teal for that selection. */
 html:root .app:not(.showcase) .top {
-  gap: 32px;
+  gap: 48px;
   box-shadow: 0 1px 0 var(--line);
 }
 html:root .app:not(.showcase) .tabs { gap: 4px; }
 html:root .app:not(.showcase) .tab.on { color: var(--teal); box-shadow: inset 0 -3px 0 var(--teal); }
 html:root .app:not(.showcase) .brand { gap: 8px; }
-html:root .app:not(.showcase) .brandsub { border-left: 1px solid var(--line); margin-left: 4px; padding-left: 12px; }
 .page :is(a, button, summary):focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 .page .rows .row:focus-visible { outline-offset: -4px; }
 .app:not(.showcase) .a-primary, html:root .primary { background: var(--teal); }
@@ -577,6 +576,8 @@ html:root .faxwrap .fax-head { width: 100%; display: flex; align-items: center; 
 @media (max-width: 860px) {
   html:root .app:not(.showcase) .top { gap: 0; padding: 0 16px; }
   html:root .app:not(.showcase) .brand { min-height: 48px; }
+  html:root .brand { font-size: 18px; white-space: nowrap; gap: 8px; }
+  html:root .brand .brandsub { margin-left: 0; }
   .page:is(.list,.safety,.formulary,.pilot) { padding-top: 24px; }
   .split { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .split .detail[tabindex] { scroll-margin-top: 108px; }
