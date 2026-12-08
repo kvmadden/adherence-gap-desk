@@ -55,9 +55,9 @@ export default function Pilot({ data }) {
       <section className="hero small">
         <p className="a-kicker">Proposed call pilot</p>
         <h1>
-          Does Adherence Gap Desk outreach improve year-end refill coverage?
+          Does Adherence Gap Check outreach improve year-end refill coverage?
         </h1>
-        <p className="lede">Choose one qualifying refill measure per member before random assignment. Give both arms the same call budget and compare usual outreach with the Adherence Gap Desk call list and script.</p>
+        <p className="lede">Choose one qualifying refill measure per member before random assignment. Give both arms the same call budget and compare usual outreach with the Adherence Gap Check call list and script.</p>
       </section>
 
       <ol className="pflow" aria-label="Pilot design">
@@ -78,7 +78,7 @@ export default function Pilot({ data }) {
           </div>
           <div className="pstep arm hot">
             <span className="mono">Arm B</span>
-            <strong>Adherence Gap Desk list and matched fix</strong>
+            <strong>Adherence Gap Check list and matched fix</strong>
           </div>
         </li>
         <li className="parrow" aria-hidden="true">→</li>

@@ -253,7 +253,7 @@ test('both plan entries lead to the pickup questions and their separate claims c
 test('Plan and Pharmacy keep distinct tab titles and a shared, app-level preview', async () => {
   await page.goto(base + '#/plan');
   await page.locator('.market-fact').waitFor();
-  assert.equal(await page.title(), 'Adherence Gap Desk · Plan');
+  assert.equal(await page.title(), 'Adherence Gap Check · Plan');
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://stars.kvmadden.com/');
   const share = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
   assert.equal(share.origin, 'https://stars.kvmadden.com');
@@ -262,11 +262,11 @@ test('Plan and Pharmacy keep distinct tab titles and a shared, app-level preview
   assert.match(image.headers()['content-type'], /image\/png/);
   await page.locator('.tabs a[href="#/pharmacy"]').click();
   await page.locator('#pharmacy-overview-title').waitFor();
-  assert.equal(await page.title(), 'Adherence Gap Desk · Pharmacy');
+  assert.equal(await page.title(), 'Adherence Gap Check · Pharmacy');
   await page.locator('.a-actions a[href="#/pharmacy?section=pilot"]').click();
-  await page.waitForFunction(() => document.title === 'Adherence Gap Desk · Pickup pilot');
+  await page.waitForFunction(() => document.title === 'Adherence Gap Check · Pickup pilot');
   await page.goBack();
-  await page.waitForFunction(() => document.title === 'Adherence Gap Desk · Pharmacy');
+  await page.waitForFunction(() => document.title === 'Adherence Gap Check · Pharmacy');
 });
 
 test('section navigation keeps the masthead and headings on the same grid', async () => {
