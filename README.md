@@ -1,6 +1,12 @@
 # Adherence Gap Check
 
-Case study and live desk: [kvmadden.com/stars](https://kvmadden.com/stars)
+Case study: [kvmadden.com/stars](https://kvmadden.com/stars) · [Open the fictional desk](https://kvmadden.com/demos/stars-desk/#/plan)
+
+## Explore the demo
+
+Start with the [Plan](https://kvmadden.com/demos/stars-desk/#/plan) to see the refill projections. Open the [Call list](https://kvmadden.com/demos/stars-desk/#/list) to see how the desk prioritizes a possible intervention. In [Pharmacy](https://kvmadden.com/demos/stars-desk/#/pharmacy), open the featured fictional pickup to explore the documentation and payment review. The [Call pilot](https://kvmadden.com/demos/stars-desk/#/pilot) explains how the team would test whether the approach works.
+
+The demo uses fictional member records and public CMS plan statistics. Do not enter real patient information. No pickup in the demo establishes a real service payment or a measured improvement in adherence.
 
 A Medicare Part D Stars desk for a Medicare Advantage pharmacy team. It connects a year-end refill projection to a practical question at pickup, such as whether the member prefers a 30- or 90-day supply.
 
@@ -72,6 +78,8 @@ npm run dev     # prints a local address, open it
 npm test        # PDC against the CMS worked examples, the rulebook, real plans, safety measures, the guards
 npm run cms     # refreshes data/cms from cms.gov and checks each zip's SHA-256
 ```
+
+For the separate browser checks, install Playwright's Chromium browser with `npx playwright install chromium` and use `npm run test:reader`. This builds the app and checks chart reading and pickup handoff behavior. The GitHub CI matrix on Node 20 and 22 builds the app and runs `npm test`, not the separate browser suite.
 
 `data/cms` holds a trimmed copy of CMS's public 2027 Star Ratings data tables: each contract's ID, its six Part D measure scores and stars, its 2025 disaster share and its 2026 stars. No plan names.
 
