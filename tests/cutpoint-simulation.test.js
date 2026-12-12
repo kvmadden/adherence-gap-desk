@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { ALL_MEASURES, ADHERENCE, SAFETY, starFor, movesToNextStar } from '../src/engine/measures.js';
 import {
+  sasPctldef5Quantile,
   tukeyOuterFenceFilter,
   deriveMinimumVarianceCutPoints,
   empiricalBayesContractShrinkage,
@@ -10,6 +11,28 @@ import {
 
 const root = new URL('..', import.meta.url).pathname;
 const cms = JSON.parse(readFileSync(`${root}data/cms/star-ratings-2027-partd.json`, 'utf8'));
+
+describe('SAS PCTLDEF=5 quantile', () => {
+  it('averages adjacent observations at an exact rank', () => {
+    const values = [10, 20, 30, 40];
+    expect(sasPctldef5Quantile(values, 0.25)).toBe(15);
+    expect(sasPctldef5Quantile(values, 0.5)).toBe(25);
+    expect(sasPctldef5Quantile(values, 0.75)).toBe(35);
+  });
+
+  it('selects the next observation at a fractional rank', () => {
+    const values = [10, 20, 30, 40, 50];
+    expect(sasPctldef5Quantile(values, 0.25)).toBe(20);
+    expect(sasPctldef5Quantile(values, 0.75)).toBe(40);
+  });
+
+  it('handles empty input, a singleton and endpoint probabilities', () => {
+    expect(sasPctldef5Quantile([], 0.5)).toBeNull();
+    expect(sasPctldef5Quantile([42], 0.5)).toBe(42);
+    expect(sasPctldef5Quantile([10, 20], 0)).toBe(10);
+    expect(sasPctldef5Quantile([10, 20], 1)).toBe(20);
+  });
+});
 
 describe('CMS Part D Tukey outer-fence outlier filter', () => {
   it('computes SAS PCTLDEF=5 quartiles and deletes only points strictly beyond Q1 - 3*IQR and Q3 + 3*IQR', () => {
