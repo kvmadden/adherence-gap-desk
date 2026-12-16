@@ -1,6 +1,7 @@
 {
   "rewrites": [
     {"source": "/demos/stars-desk", "destination": "https://kvmadden.com/api/demo?product=stars-desk&path="},
+    {"source": "/demos/stars-desk/", "destination": "https://kvmadden.com/api/demo?product=stars-desk&path="},
     {"source": "/demos/stars-desk/:path*", "destination": "https://kvmadden.com/api/demo?product=stars-desk&path=:path*"}
   ],
   "$schema": "https://openapi.vercel.sh/vercel.json",
