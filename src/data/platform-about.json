@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "source": "operator-ecosystem-registry-package/src/platform-about.js",
+  "entries": {
+    "adherence-desk": {
+      "id": "adherence-desk",
+      "projectId": "personal-portfolio-hub",
+      "tier": "public",
+      "name": "Adherence Desk",
+      "triggerLabel": "What is Adherence Desk?",
+      "route": "/adherence/desk/",
+      "blocks": {
+        "problem": {
+          "heading": "What problem it solves",
+          "body": "Helps a Medicare Part D pharmacy team spot patients about to miss an 80% adherence threshold and pick the highest-impact outreach first."
+        },
+        "dataBoundary": {
+          "heading": "What is real vs synthetic",
+          "body": "The PDC math, Star Ratings cut-point simulator, and safety-gap checks run live in your browser from published CMS methodology. All patients, fills, pharmacies, and plan rosters are synthetic."
+        },
+        "tryNow": {
+          "heading": "Try this in 30 seconds",
+          "body": "Open Call list or Pharmacy in the top bar and click a patient pickup to see how one refill intervention shifts the plan's Star cut-point margin."
+        }
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ import { retainTabEntry, startShowcase } from './ui/pickup-entry.js';
 import { isShowcase } from './ui/showcase.js';
 import Pilot from './ui/Pilot.jsx';
 import Pharmacy, { PharmacyPilotLink } from './ui/Pharmacy.jsx';
+import AboutCard from './ui/AboutCard.jsx';
 
 const TABS = [
   { key: 'plan', label: 'Plan', short: 'Plan' },
@@ -86,6 +87,7 @@ export default function App() {
             <a key={t.key} href={`#/${t.key}`} className={tab === t.key || ((tab === 'pilot' || tab === 'proof') && t.key === 'plan') ? 'tab on' : 'tab'} aria-current={tab === t.key ? 'page' : undefined}><span className="long">{t.label}</span><span className="short">{t.short}</span></a>
           ))}
         </nav>
+        <AboutCard />
       </header>
       <main>
         {loadIssue && <p role="alert">{loadIssue}</p>}
