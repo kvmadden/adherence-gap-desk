@@ -39,7 +39,7 @@ export default function middleware(request) {
   // Keep the original encoding, ordering and duplicate keys. Leave app hashes
   // to the browser so shared views still open at their intended location.
   return new Response(null, {
-    status: 302,
+    status: 308,
     headers: {
       Location: destination + url.search,
       'Cache-Control': 'private, no-store',
