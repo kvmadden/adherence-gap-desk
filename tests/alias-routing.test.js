@@ -16,7 +16,7 @@ test('only the enumerated alias paths move and only with safe queries', () => {
     for (const method of ['GET', 'HEAD']) {
       for (const search of ['', '?view=state', '?showcase=1', '?utm_source=first&utm_source=next&utm_campaign=town%20hall', '?%75tm_source=one+two']) {
         const response = handle(path + search, { method });
-        assert.equal(response.status, 302);
+        assert.equal(response.status, 308);
         assert.equal(response.headers.get('location'), dest + search);
         assert.equal(response.headers.get('cache-control'), 'private, no-store');
         assert.equal(response.headers.get('referrer-policy'), 'no-referrer');
