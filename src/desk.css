@@ -594,6 +594,20 @@ html:root .faxwrap .fax-head { width: 100%; display: flex; align-items: center; 
   .pilot-arms, .readout-pair { grid-template-columns: minmax(0,1fr); gap: 8px; }
   .review-page .review-spread { padding-top: 16px; }
 }
+@media (max-width: 360px) {
+  html:root .brand {
+    max-width: 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+    row-gap: 4px;
+    padding-block: 6px;
+    font-size: 17px;
+  }
+  html:root .brand .brandsub {
+    white-space: normal;
+    max-width: 100%;
+  }
+}
 
 /* Individual fee decisions share the same evidence and source files as the invoice. */
 .ruling { margin-top: 16px; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--ink); color: var(--surface); border-bottom: 4px solid var(--near-cut); }
