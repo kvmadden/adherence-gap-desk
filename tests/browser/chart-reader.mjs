@@ -76,15 +76,35 @@ test('a mobile member sheet contains focus and dismisses its chart before return
 test('the shared header identifies the fictional plan and no plan or store metadata across routes', async () => {
   const data = await (await fetch(new URL('data/desk.json', base))).json();
   assert.equal(/(?:store|pharmacy)[\s#:-]*\d{2,}/i.test(JSON.stringify(data)), false, 'Numeric store label in public data');
+  const header = page.locator('header.top');
+  const about = header.getByRole('button', { name: 'What is Adherence Desk?', exact: true });
   for (const route of ['plan', 'list', 'safety', 'formulary', 'pharmacy', 'pharmacy?section=pilot', 'pilot', 'proof']) {
     await page.goto(base + '#/' + route);
-    const header = page.locator('header.top');
     await header.waitFor();
-    assert.deepEqual(await header.locator(':scope > *').evaluateAll(els => els.map(el => el.tagName)), ['A', 'NAV']);
+    assert.deepEqual(await header.locator(':scope > *').evaluateAll(els => els.map(el => el.tagName)), ['A', 'NAV', 'BUTTON']);
+    assert.equal(await about.getAttribute('aria-haspopup'), 'dialog');
+    assert.equal(await about.getAttribute('aria-expanded'), 'false');
     assert.equal(await header.locator('.brandsub').isVisible(), true);
     assert.equal(await header.locator('.brandsub').innerText(), 'Fictional plan');
     assert.doesNotMatch(await header.innerText(), /as of|Harbor Senior|Sunrise|2026/);
   }
+  for (const width of [1440, 861, 430, 320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => document.fonts.ready);
+    const brand = await header.locator('.brand').boundingBox();
+    const pill = await about.boundingBox();
+    assert(pill.y >= brand.y && pill.y + pill.height <= brand.y + brand.height, `About must share the brand row at ${width}px`);
+    assert(pill.x >= brand.x + brand.width && pill.x + pill.width <= width, `About must fit beside the brand at ${width}px`);
+    assert(pill.width >= 44 && pill.height >= 44, `About target at ${width}px`);
+  }
+  await about.tap();
+  const drawer = page.getByRole('dialog', { name: 'Adherence Desk', exact: true });
+  await drawer.waitFor();
+  assert.equal(await about.getAttribute('aria-expanded'), 'true');
+  await page.keyboard.press('Escape');
+  await drawer.waitFor({ state: 'hidden' });
+  assert.equal(await about.getAttribute('aria-expanded'), 'false');
+  assert(await about.evaluate(el => el === document.activeElement));
 });
 
 test('edge bars expose concise counts and keep the histogram clear at 320 pixels', async () => {
@@ -554,8 +574,11 @@ test('phone selections open the fax and January change and return to their sourc
       await selected.click();
       const button = desk.getByRole('button', { name: back });
       await button.waitFor({ timeout: 3000 });
+      // The button exists before the next frame focuses and scrolls the selected detail.
+      await desk.locator('.split .detail:focus').waitFor({ timeout: 3000 });
       const box = await button.boundingBox();
-      assert(box.y >= 0 && box.y + box.height < 844);
+      const header = await desk.locator('header.top').boundingBox();
+      assert(box.y >= header.y + header.height && box.y + box.height < 844);
       await button.click();
       assert(await selected.evaluate(el => el === document.activeElement));
     }
