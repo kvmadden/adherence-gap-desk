@@ -3,9 +3,9 @@
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 6px 14px 6px 10px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px 4px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -191,20 +191,19 @@
   color: var(--teal);
 }
 
-@media (max-width: 1100px) {
-  html:root .app:not(.showcase) .top {
-    gap: 16px;
+/* Keep the full label when the tabs move below the brand and there is room for both. */
+@media (max-width: 560px), (860px < width <= 1100px) {
+  .sd-about-pill {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
   }
+  .sd-about-pill-label { display: none; }
 }
 
 @media (max-width: 860px) {
   .sd-about-pill {
     order: 2;
-    margin-left: 0;
-    margin-bottom: 6px;
-    min-height: 36px;
-    padding: 4px 12px 4px 8px;
-    font-size: 12.5px;
   }
   .sd-about-drawer {
     width: 100vw;

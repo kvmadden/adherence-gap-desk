@@ -90,12 +90,13 @@ export default function AboutCard() {
         ref={triggerRef}
         type="button"
         className={`sd-about-pill${open ? ' is-open' : ''}`}
+        aria-label={about.triggerLabel}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
         <span className="sd-about-pill-dot" aria-hidden="true">?</span>
-        <span>{about.triggerLabel}</span>
+        <span className="sd-about-pill-label">{about.triggerLabel}</span>
       </button>
       {drawer && typeof document !== 'undefined' ? createPortal(drawer, document.body) : drawer}
     </>
