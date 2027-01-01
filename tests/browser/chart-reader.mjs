@@ -274,10 +274,18 @@ test('Plan and Pharmacy keep distinct tab titles and a shared, app-level preview
   await page.goto(base + '#/plan');
   await page.locator('.market-fact').waitFor();
   assert.equal(await page.title(), 'Adherence Gap Check · Plan');
-  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://stars.kvmadden.com/');
-  const share = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'));
-  assert.equal(share.origin, 'https://stars.kvmadden.com');
-  const image = await page.request.get(new URL(share.pathname, base).href);
+  const desk = 'https://kvmadden.com/adherence/desk/';
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), desk);
+  assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'), desk);
+  const share = await page.locator('meta[property="og:image"]').getAttribute('content');
+  assert.equal(share, desk + 'share.png');
+  const robots = page.locator('meta[name="robots"]');
+  if (new URL(base).pathname === new URL(desk).pathname) {
+    assert.equal(await robots.count(), 0);
+  } else {
+    assert.equal(await robots.getAttribute('content'), 'noindex, follow');
+  }
+  const image = await page.request.get(new URL('share.png', base).href);
   assert.equal(image.status(), 200);
   assert.match(image.headers()['content-type'], /image\/png/);
   await page.locator('.tabs a[href="#/pharmacy"]').click();
